@@ -20,11 +20,11 @@ export const PLAYLIST = [
   },
   {
     id: 'first-light', title: 'First Light', category: 'Gentle acoustic', periods: ['morning'], duration: 190, type: 'generative',
-    preset: { bpm: 84, key: 57, scale: 'major', progression: [0, 5, 3, 4], chords: 'pluck', melody: 'flute', melodyChance: 0.55, density: 0.55, reverb: 0.4, nature: { birds: 0.3, wind: 0.5 } },
+    preset: { gain: 1.9, bpm: 84, key: 57, scale: 'major', progression: [0, 5, 3, 4], chords: 'pluck', melody: 'flute', melodyChance: 0.55, density: 0.55, reverb: 0.4, nature: { birds: 0.3, wind: 0.5 } },
   },
   {
     id: 'dawn-chorus', title: 'Dawn Chorus', category: 'Nature ambience', periods: ['morning', 'afternoon'], duration: 220, type: 'generative',
-    preset: { bpm: 60, key: 60, progression: [0], melodicBars: 0, reverb: 0.3, nature: { birds: 0.8, stream: 1, wind: 0.5 } },
+    preset: { gain: 1.9, bpm: 60, key: 60, progression: [0], melodicBars: 0, reverb: 0.3, nature: { birds: 0.8, stream: 1, wind: 0.5 } },
   },
   {
     id: 'sunlit-path', title: 'Sunlit Path', category: 'Garden lo-fi', periods: ['afternoon'], duration: 190, type: 'generative',
@@ -36,7 +36,7 @@ export const PLAYLIST = [
   },
   {
     id: 'picnic-meadow', title: 'Picnic in the Meadow', category: 'Gentle acoustic', periods: ['afternoon', 'morning'], duration: 180, type: 'generative',
-    preset: { bpm: 96, key: 55, scale: 'major', progression: [0, 4, 5, 3], chords: 'pluck', melody: 'flute', melodyChance: 0.6, drums: 'brush', density: 0.55, reverb: 0.35, nature: { birds: 0.15 } },
+    preset: { gain: 1.8, bpm: 96, key: 55, scale: 'major', progression: [0, 4, 5, 3], chords: 'pluck', melody: 'flute', melodyChance: 0.6, drums: 'brush', density: 0.55, reverb: 0.35, nature: { birds: 0.15 } },
   },
   {
     id: 'petal-drift', title: 'Petal Drift', category: 'Dreamy instrumental', periods: ['afternoon', 'evening'], duration: 210, type: 'generative',
@@ -48,7 +48,7 @@ export const PLAYLIST = [
   },
   {
     id: 'lanterns', title: 'Lanterns in the Garden', category: 'Gentle acoustic', periods: ['evening'], duration: 190, type: 'generative',
-    preset: { bpm: 76, key: 62, scale: 'mixolydian', progression: [0, 6, 3, 0], chords: 'pluck', arp: 'musicbox', arpOctave: 1, density: 0.35, reverb: 0.5, nature: { crickets: 0.15 } },
+    preset: { gain: 1.8, bpm: 76, key: 62, scale: 'mixolydian', progression: [0, 6, 3, 0], chords: 'pluck', arp: 'musicbox', arpOctave: 1, density: 0.35, reverb: 0.5, nature: { crickets: 0.15 } },
   },
   {
     id: 'rosewood-waltz', title: 'Rosewood Waltz', category: 'Soft piano', periods: ['evening', 'morning'], duration: 190, type: 'generative',
