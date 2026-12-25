@@ -21,7 +21,7 @@ export function wrapDelta(d) {
 }
 
 /** Perspective scale for an object standing at world y. */
-export const depthScale = (y) => 0.26 + Math.pow(clamp((y - HORIZON) / 570, 0, 1.1), 1.1) * 1.06;
+export const depthScale = (y) => 0.36 + Math.pow(clamp((y - HORIZON) / 570, 0, 1.1), 1.1) * 1.34;
 
 /** Gusts travel across the meadow from left to right. */
 export function gust(t, x = 0) {
@@ -66,13 +66,13 @@ export function buildGarden(seed = 20261226) {
   for (let i = 0; i < nCherry; i++) add('cherry', ((i + 0.25 + r() * 0.5) / nCherry) * WORLD_W, 466 + r() * 70);
 
   // clusters: cycle species along x so every stretch of garden has variety
-  const P = 54;
-  const counts = { sunflower: [3, 4], lavender: [3, 5], daisy: [5, 8], bluebell: [4, 6], cosmos: [4, 6] };
+  const P = 63;
+  const counts = { sunflower: [3, 5], lavender: [4, 6], daisy: [6, 10], bluebell: [5, 7], cosmos: [5, 8], tulip: [5, 8], rose: [4, 6] };
   for (let p = 0; p < P; p++) {
     const type = types[(p * 4) % types.length];
     const cx = ((p + 0.2 + r() * 0.6) / P) * WORLD_W;
     const cy = 460 + Math.pow(r(), 0.8) * 500;
-    const [lo, hi] = counts[type] || [3, 5];
+    const [lo, hi] = counts[type] || [4, 6];
     const n = lo + Math.floor(r() * (hi - lo + 1));
     const d = (cy - HORIZON) / 570;
     const spread = 40 + d * 90;
@@ -81,7 +81,7 @@ export function buildGarden(seed = 20261226) {
         const x = cx + gauss(r) * spread * 2;
         const y = clamp(cy + gauss(r) * (14 + d * 40) * 2, 455, 985);
         const sc = depthScale(y);
-        const minD = (type === 'sunflower' ? 40 : type === 'lavender' ? 36 : 26) * sc + 6;
+        const minD = (type === 'sunflower' ? 40 : type === 'lavender' ? 34 : 22) * sc + 5;
         if (tooClose(x, y, minD)) continue;
         add(type, x, y);
         break;
@@ -90,7 +90,7 @@ export function buildGarden(seed = 20261226) {
   }
 
   // single wildflowers dotted between the clusters (keeps the meadow from feeling planted)
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 80; i++) {
     const type = pick(r, ['daisy', 'cosmos', 'tulip', 'bluebell', 'rose', 'daisy']);
     const x = r() * WORLD_W, y = 470 + r() * 500;
     if (!tooClose(x, y, 30 * depthScale(y) + 8)) add(type, x, y);
@@ -106,11 +106,11 @@ export function buildGarden(seed = 20261226) {
 export function buildGrass(seed = 777) {
   const r = rng(seed);
   const blades = [];
-  const N = 2500;
+  const N = 2100;
   for (let i = 0; i < N; i++) {
     const y = HORIZON + 2 + Math.pow(r(), 0.75) * (GROUND_BOTTOM - HORIZON + 6);
     const d = (y - HORIZON) / 570;
-    const h = (6 + 30 * d) * (0.6 + r() * 0.8);
+    const h = (5 + 24 * d) * (0.6 + r() * 0.8);
     const w = (0.8 + 2.6 * d) * (0.7 + r() * 0.6);
     blades.push({
       kind: 0,

@@ -89,6 +89,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [focused]);
 
+  // Development-only test hooks, e.g. /?enter&time=evening&tray=0&focus=rose
+  useEffect(() => {
+    if (!import.meta.env.DEV) return undefined;
+    const q = new URLSearchParams(window.location.search);
+    if (q.has('time')) time.setMode(q.get('time'));
+    if (q.has('tray')) setTrayOpen(q.get('tray') !== '0');
+    if (!q.has('enter')) return undefined;
+    const id = setTimeout(() => {
+      handleEnter(false);
+      if (q.has('focus')) setTimeout(() => engineRef.current?.focusType(q.get('focus')), Number(q.get('delay') || 6000));
+    }, 300);
+    return () => clearTimeout(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const flower = focused ? FLOWER_BY_KEY[focused] : null;
   const ui = entered;
 

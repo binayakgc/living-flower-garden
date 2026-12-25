@@ -639,7 +639,7 @@ SPECIES.cherry = {
     d.blobs = [];
     for (let i = 0; i < 17; i++) {
       const a = r() * TAU, rad = Math.sqrt(r());
-      d.blobs.push({ x: Math.cos(a) * rad * 95, y: Math.sin(a) * rad * 52, r: 26 + r() * 22, l: 80 + r() * 12 });
+      d.blobs.push({ x: Math.cos(a) * rad * 95, y: Math.sin(a) * rad * 52, r: 26 + r() * 22, l: 74 + r() * 14 });
     }
     d.blobs.sort((a, b) => a.l - b.l);
     d.bl = [];
@@ -699,7 +699,7 @@ SPECIES.cherry = {
       const bo = easeOutCubic(o);
       for (let i = 0; i < d.blobs.length; i++) {
         const b = d.blobs[i];
-        ctx.fillStyle = hsl(345, 65, b.l, 0.9 * clamp01(o * 1.6));
+        ctx.fillStyle = hsl(342, 72, b.l, 0.92 * clamp01(o * 1.6));
         ctx.beginPath();
         ctx.arc(cc.x + b.x * bo + sx * (1 + b.y / 120) + Math.sin(t * 1.3 + i) * 1.5 * f.flutter, cc.y + b.y * bo, b.r * bo, 0, TAU);
         ctx.fill();
@@ -1031,9 +1031,11 @@ export function drawMini(ctx, f, t, w, h, dpr) {
   const sp = f.sp;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const fitH = f.type === 'cherry' ? f.h + 70 : f.h + sp.headR * sp.fit * 1.6;
-  const s = Math.min((h - 18) / fitH, (w - 16) / sp.width);
-  ctx.translate(w / 2 + (sp.offset || 0) * f.h * s, h - 10);
+  // crop the lower stem so the bloom fills the card (except the tree)
+  const crop = f.type === 'cherry' ? 0 : 0.3;
+  const fitH = (f.type === 'cherry' ? f.h + 70 : f.h + sp.headR * sp.fit * 1.6) - f.h * crop;
+  const s = Math.min((h - 10) / fitH, (w - 12) / sp.width);
+  ctx.translate(w / 2 + (sp.offset || 0) * f.h * s, h - 6 + f.h * crop * s);
   ctx.scale(s, s);
   ctx.fillStyle = 'rgba(40,70,30,.14)';
   ctx.beginPath();

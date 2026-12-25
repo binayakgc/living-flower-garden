@@ -16,6 +16,7 @@ import { Particles, hueGlow } from './particles.js';
 import { buildGarden, buildGrass, wrapDelta, wind, HORIZON, GROUND_BOTTOM } from './world.js';
 import { drawSky, drawHills, drawGround, drawGroundDetail, applyTint, drawLight, getLight } from './scene.js';
 import { blendEnv } from '../data/environments.js';
+import { spriteFor, releaseSprites, GRASS_COLS, grassBucket } from './sprites.js';
 
 const FOCUS_DESKTOP_MIN = 900;
 
@@ -30,9 +31,11 @@ export class GardenEngine {
 
     this.flowers = buildGarden();
     this.grass = buildGrass();
-    for (const g of this.grass) g.c = `hsl(${g.hue | 0},${g.sat | 0}%,${g.light | 0}%)`;
-    // draw everything back-to-front by depth (grass interleaved with flowers)
-    this.drawables = [...this.grass, ...this.flowers].sort((a, b) => a.y - b.y);
+    for (const g of this.grass) g.b = grassBucket(g);
+    // back-to-front by depth (grass interleaved with flowers). Within thin depth
+    // bands blades are grouped by colour so they can be batched into one path.
+    const band = (o) => Math.floor(o.y / 5);
+    this.drawables = [...this.grass, ...this.flowers].sort((a, b) => band(a) - band(b) || a.kind - b.kind || (a.b ?? 0) - (b.b ?? 0) || a.y - b.y);
     for (const f of this.flowers) if (!f.late) setProgress(f, f.type === 'cherry' ? 0.42 : 0.3);
 
     this.cam = new Camera();
@@ -66,6 +69,7 @@ export class GardenEngine {
     this.bindInput();
     this.resize();
     window.addEventListener('resize', this.resize);
+    if (import.meta.env?.DEV) window.__bloom = this; // dev-only handle for testing
     const tgt = this.cameraTarget();
     Object.assign(this.cam, tgt);
   }
@@ -445,6 +449,13 @@ export class GardenEngine {
     const shadowA = 0.16 * (1 - env.stars * 0.5);
     const sDir = env.shadowDir, sLen = env.shadowLen;
 
+    // Grass blades are batched into one path per colour bucket; runs are only
+    // broken by flowers, which keeps depth order correct and draw calls low.
+    let bucket = -1;
+    const flush = () => { if (bucket >= 0) ctx.fill(); bucket = -1; };
+    const pxBase = v.s * Math.min(Math.max(this.cam.z, 1), 1.3) * dpr;
+    let sprites = 0;
+
     for (const d of this.drawables) {
       if (d.y < v.topY - 5) continue;
       const dx = wrapDelta(d.x - v.cx);
@@ -456,12 +467,15 @@ export class GardenEngine {
           const ddx = x - pw.x, ddy = d.y - d.h * 0.5 - pw.y, dd = ddx * ddx + ddy * ddy;
           if (dd < 4900) bend += Math.sign(ddx) * (1 - Math.sqrt(dd) / 70) * d.h * 0.8;
         }
-        ctx.fillStyle = d.c;
-        ctx.beginPath();
+        if (d.b !== bucket) {
+          flush();
+          bucket = d.b;
+          ctx.fillStyle = GRASS_COLS[d.b];
+          ctx.beginPath();
+        }
         ctx.moveTo(x - d.w, d.y);
         ctx.quadraticCurveTo(x + bend * 0.3, d.y - d.h * 0.55, x + bend, d.y - d.h);
         ctx.quadraticCurveTo(x + bend * 0.3 + d.w * 0.4, d.y - d.h * 0.55, x + d.w, d.y);
-        ctx.fill();
         continue;
       }
       const f = d;
@@ -470,6 +484,7 @@ export class GardenEngine {
         f.onscreen = false;
         continue;
       }
+      flush();
       const x = v.cx + dx;
       f.xe = x;
       let leanT = 0;
@@ -500,9 +515,15 @@ export class GardenEngine {
         ctx.fillStyle = g;
         ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
       }
-      const hd = f.sp.draw(ctx, f, t, false);
+      // cached sprite, swayed with a skew so the whole plant bends from its base
+      const spr = spriteFor(f, Math.round(f.sc * pxBase * 20) / 20);
+      const k = -f.bend / f.h;
+      ctx.transform(1, 0, k, 1, 0, 0);
+      ctx.drawImage(spr.c, -spr.halfW, -spr.top, spr.halfW * 2, spr.top + spr.bottom);
       ctx.restore();
-      f.hx = hd.x * f.sc;
+      sprites++;
+      const hd = spr.hd;
+      f.hx = (hd.x + k * hd.y) * f.sc;
       f.hy = hd.y * f.sc;
       f.hr = hd.r * f.sc;
       f.onscreen = true;
@@ -510,6 +531,8 @@ export class GardenEngine {
       f.ssy = v.sy(f.y + f.hy);
       f.ssr = f.hr * v.K;
     }
+    flush();
+    if (this.t - (this.lastSweep || 0) > 5) { this.lastSweep = this.t; releaseSprites(this.flowers, 240); }
 
     this.butterflies.draw(ctx, v);
     this.particles.draw(ctx, v, env, t);

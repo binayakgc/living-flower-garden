@@ -31,7 +31,7 @@ export default function MessageCard({ flower, daily, dayLabel, surprise, onSurpr
             <span className="message-flourish" aria-hidden="true">✿</span> {flower.name}
           </h2>
           <div className="message-rule" aria-hidden="true"><span>❦</span></div>
-          <p className="message-label">Today’s message · <time>{dayLabel}</time></p>
+          <p className="message-label">Today’s message · <time title="Messages change at midnight UTC, for everyone at once">{dayLabel}</time></p>
           <blockquote className="message-quote" key={`d-${flower.key}`}>{daily} <span aria-hidden="true">♡</span></blockquote>
 
           <div className={`surprise ${surprise ? 'has' : ''}`}>

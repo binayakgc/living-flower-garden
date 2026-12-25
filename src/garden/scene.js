@@ -17,12 +17,16 @@ const patches = Array.from({ length: 80 }, () => {
   return { x: r() * WORLD_W, y, rx: (60 + r() * 150) * (0.4 + d), light: r() < 0.5 };
 });
 const SPECK_COLS = ['#f7c6d2', '#ffffff', '#f6e08a', '#c9b6ea', '#f3a8b8', '#bcd4f6', '#ffd7a8'];
-const specks = Array.from({ length: 1100 }, () => ({
-  x: r() * WORLD_W,
-  y: HORIZON + 2 + Math.pow(r(), 2.2) * 120,
-  c: SPECK_COLS[Math.floor(r() * SPECK_COLS.length)],
-  s: 0.8 + r() * 1.4,
-}));
+// distant wildflower patches: clusters of colour dots that thin out towards the horizon
+const specks = [];
+for (let p = 0; p < 140; p++) {
+  const cx = r() * WORLD_W, cy = HORIZON + 4 + Math.pow(r(), 1.6) * 230;
+  const col = SPECK_COLS[Math.floor(r() * SPECK_COLS.length)];
+  const n = 10 + Math.floor(r() * 18), spread = 30 + r() * 60;
+  for (let i = 0; i < n; i++) {
+    specks.push({ x: cx + (r() - 0.5) * spread * 2, y: Math.max(HORIZON + 2, cy + (r() - 0.5) * spread * 0.35), c: r() < 0.8 ? col : SPECK_COLS[Math.floor(r() * SPECK_COLS.length)], s: 0.9 + r() * 1.5 });
+  }
+}
 
 const HILLS = [
   { par: 0.12, zf: 0.1, base: 404, a1: 40, f1: 0.0021, a2: 18, f2: 0.0057, a3: 6, f3: 0.017, p: 1.3, key: 'hillFar', haze: 0.35 },
@@ -263,7 +267,7 @@ export function drawGroundDetail(ctx, v) {
     const dx = wrapDelta(s.x - v.cx);
     if (Math.abs(dx) > v.halfW) continue;
     const d = (s.y - HORIZON) / 120;
-    const sz = s.s * (0.35 + d * 0.9);
+    const sz = s.s * (0.35 + d * 0.8);
     ctx.fillStyle = s.c;
     ctx.fillRect(v.cx + dx, s.y - sz, sz, sz);
   }
