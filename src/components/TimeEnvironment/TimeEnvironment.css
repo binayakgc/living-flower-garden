@@ -19,4 +19,4 @@
 .time-menu button.active { background: rgba(255, 255, 255, 0.85); }
 .time-menu small { display: block; font: 400 0.72rem var(--sans); color: var(--ink-soft); }
 @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
-@media (max-width: 520px) { .daynight button span { display: none; } .daynight button { padding: 0 9px; } .time-env { gap: 6px; } }
+@media (max-width: 520px) { .daynight { height: 38px; padding: 3px; } .daynight button span { display: none; } .daynight button { padding: 0 8px; } .time-env { gap: 6px; } }

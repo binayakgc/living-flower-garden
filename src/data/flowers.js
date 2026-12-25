@@ -16,3 +16,7 @@ export const FLOWERS = [
 ];
 
 export const FLOWER_BY_KEY = Object.fromEntries(FLOWERS.map((f) => [f.key, f]));
+
+/** Realistic photograph of each flower (public/images/flowers), used by the cards and the message panel. */
+export const flowerImage = (key) => `${import.meta.env.BASE_URL}images/flowers/${key}.webp`;
+export const gardenImage = (name) => `${import.meta.env.BASE_URL}images/garden-${name}.webp`;

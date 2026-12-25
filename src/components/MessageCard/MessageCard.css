@@ -1,26 +1,24 @@
 .message-card {
-  position: fixed; z-index: 20; top: clamp(84px, 11vh, 110px); right: clamp(16px, 2.4vw, 40px);
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 4px;
-  width: min(620px, 46vw); max-height: calc(100vh - 120px); overflow-y: auto;
-  padding: 26px 22px 24px 30px; border-radius: 30px; color: #fff;
-  background:
-    radial-gradient(ellipse at 78% 45%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 62%),
-    linear-gradient(150deg, rgba(255, 214, 220, 0.42), rgba(236, 160, 170, 0.22) 55%, rgba(150, 110, 90, 0.2));
-  border: 2px solid rgba(255, 228, 234, 0.8);
-  box-shadow: 0 0 0 1px rgba(255, 170, 196, 0.35), 0 0 34px rgba(255, 170, 196, 0.35), 0 30px 70px rgba(40, 20, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  text-shadow: 0 1px 3px rgba(40, 20, 20, 0.35);
-  opacity: 0; transform: translateX(30px) scale(0.98); pointer-events: none;
-  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: fixed; z-index: 20; top: clamp(96px, 13vh, 124px); right: clamp(16px, 2.4vw, 40px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  width: min(640px, 46vw); min-height: 380px; max-height: calc(100vh - 140px); overflow: hidden;
+  border-radius: 30px; color: #fff;
+  background: linear-gradient(150deg, rgba(255, 236, 240, 0.3), rgba(255, 200, 210, 0.16) 50%, rgba(110, 70, 70, 0.2));
+  border: 2px solid rgba(255, 226, 234, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 170, 196, 0.35), 0 0 40px rgba(255, 160, 190, 0.45), 0 30px 70px rgba(40, 20, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  text-shadow: 0 1px 4px rgba(40, 20, 20, 0.4);
+  opacity: 0; transform: translateX(40px) scale(0.97); pointer-events: none;
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.message-card.show { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0.45s; }
+.message-card.show { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0.5s; }
 .message-close {
-  position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  position: absolute; top: 14px; right: 14px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   color: #fff; background: rgba(255, 255, 255, 0.08);
 }
 .message-close svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
 .message-close:hover { background: rgba(255, 255, 255, 0.24); }
-.message-text { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
+.message-text { position: relative; z-index: 2; display: flex; flex-direction: column; min-width: 0; padding: 28px 8px 26px 30px; overflow-y: auto; }
 .message-title { display: flex; align-items: center; gap: 12px; margin: 0; font: 400 clamp(2.7rem, 4vw, 3.5rem)/1 var(--script); }
 .message-mark { width: 44px; height: 44px; flex: none; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3)); }
 .message-ornament { width: 100%; max-width: 230px; height: 14px; margin: 8px 0 12px; fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.2; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)); }
@@ -52,23 +50,55 @@
 .btn-link { padding: 8px 4px; font: 600 0.88rem/1 var(--sans); color: #fff; text-shadow: inherit; opacity: 0.9; }
 .btn-link:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 
-.message-art { position: relative; min-height: 300px; margin: -10px -8px -14px 0; }
-.message-art .flower-art.large { position: absolute; inset: 0; width: 100%; height: 100%; }
+.message-art { position: relative; min-height: 100%; }
+.message-art img {
+  position: absolute; inset: 0 0 0 -22%; width: 122%; height: 100%; object-fit: cover; object-position: 50% 40%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%), linear-gradient(180deg, #000 85%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 34%); 
+  animation: art-in 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.55s, art-breathe 9s ease-in-out infinite 1.8s;
+}
+@keyframes art-in { from { opacity: 0; transform: scale(1.08); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes art-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 .message-glow {
-  position: absolute; left: 50%; top: 38%; width: 80%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 236, 200, 0.75), rgba(255, 200, 170, 0.25) 45%, transparent 70%);
+  position: absolute; z-index: 1; left: 55%; top: 40%; width: 90%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 190, 0.45), rgba(255, 190, 160, 0.12) 45%, transparent 70%);
   animation: glow-pulse 4s ease-in-out infinite;
 }
-@keyframes glow-pulse { 0%, 100% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.96); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+@keyframes glow-pulse { 0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.96); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } }
+.message-petals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.message-petals i {
+  position: absolute; top: -20px; width: 14px; height: 9px; border-radius: 80% 10% 80% 10%;
+  background: linear-gradient(135deg, #ffe0ea, color-mix(in srgb, var(--accent) 70%, #ff9fc0));
+  box-shadow: 0 2px 4px rgba(120, 40, 60, 0.2); opacity: 0;
+  animation: petal-fall 7s linear infinite;
+}
+@keyframes petal-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(var(--s)); }
+  10% { opacity: 0.95; }
+  85% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--drift), 440px) rotate(320deg) scale(var(--s)); }
+}
+
+/* leave room for the greeting card above it on large screens */
+@media (min-width: 1200px) and (min-height: 760px) { .message-card { top: clamp(150px, 18vh, 170px); max-height: calc(100vh - 190px); } }
 
 @media (max-width: 899px) {
   .message-card {
-    top: auto; right: 10px; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; max-height: 58vh;
-    grid-template-columns: 1fr; padding: 22px 20px 18px; border-radius: 26px;
-    transform: translateY(30px); background: linear-gradient(160deg, rgba(70, 50, 60, 0.42), rgba(50, 40, 50, 0.32));
+    top: auto; right: 10px; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; min-height: 0; max-height: 64vh;
+    grid-template-columns: minmax(0, 1fr) 34%; border-radius: 26px;
+    transform: translateY(30px); background: linear-gradient(160deg, rgba(80, 50, 70, 0.42), rgba(50, 35, 50, 0.34));
   }
   .message-card.show { transform: none; }
-  .message-art { display: none; }
-  .message-title { font-size: 2.5rem; }
-  .message-quote { font-size: 1.3rem; }
+  .message-text { padding: 22px 4px 18px 20px; }
+  .message-title { font-size: 2.4rem; }
+  .message-mark { width: 34px; height: 34px; }
+  .message-quote { font-size: 1.28rem; }
+}
+@media (max-width: 480px) {
+  .message-card { grid-template-columns: 1fr; }
+  .message-art { position: absolute; inset: 0 0 auto auto; width: 46%; height: 170px; opacity: 0.85; }
+  .message-art img { inset: 0; width: 100%; -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 30%, transparent 72%); mask-image: radial-gradient(ellipse at 70% 40%, #000 30%, transparent 72%); }
+  .message-text { padding-right: 18px; }
+  .message-title, .message-ornament:first-of-type, .message-label { max-width: 62%; }
 }

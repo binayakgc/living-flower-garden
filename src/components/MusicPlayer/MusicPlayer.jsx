@@ -28,10 +28,36 @@ export default function MusicPlayer({ music, period, visible }) {
 
   return (
     <div className={`radio ${visible ? 'show' : ''}`} ref={ref}>
-      <button type="button" className={`radio-fab ${playing ? 'playing' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="radio-panel" aria-label="Garden Radio controls" title={track ? `Garden Radio · ${track.title}` : 'Garden Radio'}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="radio-note-ico"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="6.6" cy="17.6" r="2.6" fill="currentColor" /><circle cx="16.6" cy="15.6" r="2.6" fill="currentColor" /></svg>
-        <Eq playing={playing} />
-      </button>
+      <div className={`radio-bar ${playing ? 'playing' : ''}`}>
+        <button type="button" className="radio-play" onClick={music.toggle} aria-label={playing ? 'Pause music' : 'Play music'} title={playing ? 'Pause' : 'Play'}>
+          {playing
+            ? <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" /><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" /></svg>
+            : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>}
+        </button>
+        <button type="button" className="radio-mute" onClick={music.toggleMute} aria-pressed={prefs.muted} aria-label={prefs.muted ? 'Unmute' : 'Mute'} title={prefs.muted ? 'Unmute' : 'Mute'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" className="spk" />
+            {prefs.muted || prefs.volume === 0
+              ? <path d="M16 9.5l5 5M21 9.5l-5 5" className="wave" />
+              : <><path d="M15.5 9a4 4 0 0 1 0 6" className="wave" /><path d="M18 6.5a7.5 7.5 0 0 1 0 11" className="wave" /></>}
+          </svg>
+        </button>
+        <input
+          type="range" min="0" max="1" step="0.01" className="radio-slider"
+          value={prefs.muted ? 0 : prefs.volume}
+          style={{ '--v': `${(prefs.muted ? 0 : prefs.volume) * 100}%` }}
+          onChange={(e) => music.setVolume(Number(e.target.value))}
+          aria-label="Volume"
+        />
+        <button type="button" className="radio-now-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="radio-panel" aria-label="Garden Radio: tracks and more controls" title="Tracks and more">
+          <Eq playing={playing} />
+          <span className="radio-now-text">
+            <span className="radio-now-title">{track ? track.title : 'Garden Radio'}</span>
+            <small>{playing ? 'Now playing…' : track ? 'Paused' : 'Tap play to begin'}</small>
+          </span>
+          <svg viewBox="0 0 24 24" className="radio-more-ico" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7" /><circle cx="18" cy="16" r="2.3" /><path d="M20.3 16V9.5" /></svg>
+        </button>
+      </div>
 
       {open && (
         <div className="radio-panel glass-panel" id="radio-panel" role="region" aria-label="Garden Radio">

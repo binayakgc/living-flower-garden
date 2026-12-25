@@ -1,0 +1,70 @@
+.photo-stage { position: fixed; inset: 0; overflow: hidden; background: #2c2440; touch-action: pan-y; user-select: none; }
+.photo-stage.pannable { cursor: grab; touch-action: none; }
+.photo-stage.dragging { cursor: grabbing; }
+.photo-stage.dragging .photo-world { transition: none; }
+
+.photo-world {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
+  transition: transform 1.4s cubic-bezier(0.22, 0.8, 0.22, 1);
+}
+.photo-stage.reduced .photo-world { transition: transform 0.25s ease; }
+.photo-inner { position: absolute; inset: 0; transition: filter 1.2s ease, transform 2.2s cubic-bezier(0.22, 0.8, 0.22, 1); }
+body.is-intro .photo-inner { filter: blur(4px) saturate(0.95) brightness(0.92); transform: scale(1.06); transform-origin: 50% 40%; }
+body.is-focused .photo-inner { filter: brightness(0.9) saturate(1.04); }
+
+.photo-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover;
+  transition: opacity 1.6s ease, filter 1.6s ease; pointer-events: none;
+}
+.photo-img.night { opacity: 0; }
+.photo-img.night.on { opacity: 1; }
+
+/* times of day other than golden afternoon are grades of the same photograph */
+.photo-grade { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease, background 1.6s ease; }
+.photo-world[data-period='morning'] .photo-img.day { filter: brightness(1.07) saturate(0.92) hue-rotate(-8deg) contrast(0.97); }
+.photo-world[data-period='morning'] .photo-grade {
+  opacity: 1; mix-blend-mode: soft-light;
+  background: linear-gradient(180deg, rgba(150, 200, 255, 0.55), rgba(220, 240, 255, 0.25) 45%, rgba(255, 245, 225, 0.12));
+}
+.photo-world[data-period='evening'] .photo-img.day { filter: brightness(0.7) saturate(1.18) contrast(1.06) hue-rotate(-10deg); }
+.photo-world[data-period='evening'] .photo-grade {
+  opacity: 1; mix-blend-mode: multiply;
+  background: linear-gradient(180deg, rgba(96, 72, 200, 0.85), rgba(210, 110, 160, 0.55) 40%, rgba(110, 60, 130, 0.7));
+}
+
+/* breathing glow over the sun (day) and the moon (night) */
+.photo-glow { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity 1.6s ease; transform: translate(-50%, -50%); }
+.photo-glow.on { opacity: 1; animation: glow-breathe 7s ease-in-out infinite; }
+.photo-glow.sun { left: 70.6%; top: 36.8%; width: 34%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255, 226, 150, 0.55), rgba(255, 170, 90, 0.18) 35%, transparent 65%); }
+.photo-glow.moon { left: 64.6%; top: 31%; width: 22%; aspect-ratio: 1; background: radial-gradient(circle, rgba(220, 228, 255, 0.4), rgba(160, 170, 255, 0.12) 40%, transparent 68%); }
+.photo-world[data-period='evening'] .photo-glow.sun { opacity: 0.55; }
+.photo-world[data-period='morning'] .photo-glow.sun { background: radial-gradient(circle, rgba(255, 246, 220, 0.5), rgba(255, 220, 170, 0.14) 35%, transparent 65%); }
+@keyframes glow-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(0.94); filter: brightness(0.92); } 50% { transform: translate(-50%, -50%) scale(1.06); filter: brightness(1.1); } }
+
+.photo-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, transparent 58%, rgba(30, 14, 30, 0.28) 100%),
+    linear-gradient(180deg, rgba(40, 20, 50, 0.18), transparent 16%, transparent 78%, rgba(30, 20, 10, 0.25));
+}
+.ambient-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* every flower in the picture is a button: invisible until you point at it */
+.hotspots { position: absolute; inset: 0; }
+.hotspot {
+  position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; padding: 0;
+  background: transparent; cursor: pointer; pointer-events: none;
+}
+.photo-stage.entered .hotspot { pointer-events: auto; }
+body.is-focused .hotspot:not(.active) { pointer-events: none; }
+.hotspot::after {
+  content: ''; position: absolute; inset: -6%; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.0) 52%, color-mix(in srgb, var(--accent) 35%, transparent) 70%, transparent 74%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 70%, white), inset 0 0 18px rgba(255, 255, 255, 0.35);
+  opacity: 0; transform: scale(0.85); transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.hotspot:hover::after, .hotspot:focus-visible::after { opacity: 1; transform: scale(1); }
+.hotspot:focus-visible { outline: none; }
+.hotspot.active::after { opacity: 1; transform: scale(1); animation: spot-pulse 2.4s ease-in-out infinite; }
+@keyframes spot-pulse { 0%, 100% { transform: scale(0.96); opacity: 0.75; } 50% { transform: scale(1.08); opacity: 1; } }

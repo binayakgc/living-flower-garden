@@ -1,24 +1,26 @@
-# 🌸 BLOOM — A Little Garden of Happiness
+# 🌸 Flower Garden — A Little Garden of Happiness
 
 > *“Just like flowers, everyone blooms in their own time. Sometimes all we need is a little sunshine, a little kindness and a gentle reminder that we are doing just fine.”*
 
-BLOOM is an immersive, interactive digital flower garden. Visitors wander a living meadow where flowers grow, bloom and dance in the breeze, butterflies drift between them, the sky follows the time of day, and every flower has a gentle message to share — a new one every day.
+Flower Garden (the project began as *BLOOM*) is an immersive, interactive digital flower garden. Visitors arrive in a sunset meadow framed by a cherry blossom tree, with butterflies and petals drifting by. Every flower in the picture can be clicked, and each one has a gentle message to share — a new one every day.
 
-Everything you see is drawn with code: every petal, leaf, blade of grass, hill and cloud. There are no photographs or pre-made illustrations, and Garden Radio's music is composed live in the browser.
+The garden and the flower pictures are photorealistic images made with AI image generation for this project (see *Credits*). The butterflies, petals, fireflies, sparkles and Garden Radio's music are made live in the browser. The original illustrated garden, where every petal and blade of grass is drawn with code, is still included: open the site with `?classic` (for example `…/living-flower-garden/?classic`).
 
 ## Features
 
 | | |
 |---|---|
-| **Living garden** | ~600 procedurally generated flowers in natural clusters, a large cherry tree framing the scene, hazy mountains and rolling hills, a carpet of distant wildflowers, shadows, wind gusts, pollen, drifting petals, soft out-of-focus light, butterflies and birds. The meadow wraps around, so it feels endless. |
+| **Garden** | A full-screen sunset meadow with a large cherry blossom tree, distant mountains and golden light, plus a moonlit night version. About 45 flowers in each picture are buttons: point at one and it glows with its name, click it to visit. Monarch butterflies, falling petals, golden light motes (fireflies at night) and sparkles are animated over the photograph, with a gentle parallax as the mouse moves. On narrow screens you can drag or use ← → to look around. |
+| **Classic garden** | `?classic` shows the original fully code-drawn garden (~600 procedurally grown flowers that bloom and dance), with the same interface. |
 | **10 species** | Rose, Sunflower, Tulip, Daisy, Lavender, Lily, Cherry Blossom (a small tree), Orchid, Cosmos and Bluebell. Each has its own petals, leaves, proportions, blooming style and dance. |
 | **Blooming** | Bud → stem grows → leaves unfold → petals open, at a different pace for each species. Late bloomers sprout while you visit, and flowers re-bloom now and then. |
 | **Dancing** | Every flower has its own timeline (frequency, amplitude, phase, curve and direction). Sunflowers turn towards the light, tulips bend and spring back, lavender rolls in waves, orchids barely move except for their petals. The mouse brushes flowers and grass aside. |
-| **Cinematic camera** | Click a flower (or *Visit Flower* on a card) and the camera flies to it while the garden blurs. The flower blooms fully with a soft glow and a glass message card appears. |
+| **Flower collection** | Glass cards with a realistic photo of each flower, its name, a short phrase and a colour-coded *Visit Flower* button; eight show at once and the row scrolls to the rest. A ♡ badge marks flowers you have visited. |
+| **Flower panel** | Click a flower (or *Visit Flower*) and the view glides towards it with a burst of sparkles, and a glass panel opens on the right with the flower's photograph, falling petals, today's message, *Another little reminder*, *Next flower*, *Back to Garden* and a close button. On phones it becomes a bottom sheet. |
 | **Daily messages** | 50+ hand-written messages per flower. The same message for every visitor all day, stable across refreshes; it changes at 00:00 UTC. |
-| **Surprise messages** | *“Give me another little reminder ♡”*: a separate 30-message pool per flower, random per visitor, with no repeats until all have been seen. |
-| **Garden Radio ♡** | 14 original generative tracks across soft piano, garden lo-fi, gentle acoustic, dreamy instrumental, relaxing ambient and nature ambience. Includes crossfades, auto-advance, shuffle, repeat, track list, volume, mute, and time-of-day recommendations. |
-| **Four environments** | A **Day / Night** switch, plus a menu with Automatic, Morning, Afternoon (the golden-hour look), Evening and Night, each with its own sky, light, tint, shadows, dew, birds, butterflies, stars, moon, fireflies and glowing flowers. Automatic mode follows the local clock with smooth blending; manual choices override it. |
+| **Surprise messages** | *“Another little reminder ♡”*: a separate 30-message pool per flower, random per visitor, with no repeats until all have been seen. |
+| **Garden Radio ♡** | 14 original generative tracks across soft piano, garden lo-fi, gentle acoustic, dreamy instrumental, relaxing ambient and nature ambience. A player bar at the bottom left has play/pause, mute, a volume slider and the current track; its panel adds next track, shuffle, repeat, the track list and time-of-day matching. Crossfades and auto-advance between tracks. |
+| **Day, night and in between** | A **Day / Night** switch crossfades between the sunset and moonlit photographs. A menu adds Automatic (follows the local clock), Morning, Afternoon, Evening and Night; morning and evening are colour grades of the day photograph. A greeting card at the top changes with the time of day. |
 | **Accessible & responsive** | Desktop, tablet and phone layouts. Touch-friendly, keyboard support (← → to wander, Esc to go back), reduced-motion support, readable contrast. |
 | **Private** | No accounts and no tracking. Preferences (volume, shuffle, time mode, visited flowers, surprise progress) stay in `localStorage` on the visitor's device. |
 
@@ -40,8 +42,8 @@ Requires Node.js 18+ (CI uses Node 20).
 src/
   App.jsx                    – wires the garden, UI and state together
   components/
-    Garden/                  – canvas host + wooden hint sign
-    FlowerArt/               – small code-drawn flowers for the cards
+    Garden/                  – PhotoGarden (the default), GardenCanvas (?classic), wooden hint sign
+    FlowerArt/               – small code-drawn flowers (classic garden)
     FlowerCards/             – the flower collection tray
     MessageCard/             – glass card with daily + surprise messages
     MusicPlayer/             – Garden Radio ♡ controls
@@ -50,6 +52,8 @@ src/
     Navigation/              – brand, settings, about dialog
     Welcome/                 – the welcome screen
   garden/
+    photo/hotspots.js        – where each flower sits in the day and night photographs
+    photo/ambient.js         – butterflies, petals, light motes, fireflies, sparkles
     GardenEngine.js          – render loop, camera, input, picking, focus view
     world.js                 – world constants, breeze, garden layout, grass
     scene.js                 – sky, sun, moon, stars, clouds, hills, ground, lighting
@@ -79,9 +83,11 @@ tests/                       – Vitest unit tests
 
 ### Design
 
-The look follows a design reference: a golden-hour meadow framed by a cherry tree, a glass **Our Flower Collection** panel with colour-coded *Visit Flower* buttons, a glass message card with the flower drawn beside its message, a Day / Night switch, a wooden hint sign, and a music button at the bottom left. Fonts: Great Vibes (titles), Dancing Script (messages and the sign), Cormorant Garamond and Nunito Sans.
+The look follows two design references: a photorealistic golden-hour meadow framed by a cherry tree, glassmorphism throughout (translucent panels, backdrop blur, soft borders and shadows), a glass **Our Flower Collection** panel, a glass flower panel with a large photograph, a greeting card, a Day / Night switch, a wooden hint sign and a music bar at the bottom left.
 
-### Why canvas?
+**How the photo garden works.** The photograph is scaled to cover the screen (a few percent larger, so the parallax never shows an edge). Flower positions are stored as percentages of the image in `garden/photo/hotspots.js`, measured separately for the day and night pictures, so they stay on their flowers at any screen size. Choosing a flower moves and scales the picture with a CSS transform so the flower sits beside the panel. `PhotoGarden` offers the same small API as the classic `GardenEngine` (`enter`, `focusType`, `unfocus`, `bloomFocused`), so the rest of the app works with either garden. Fonts: Great Vibes (titles), Dancing Script (messages and the sign), Cormorant Garamond and Nunito Sans.
+
+### Why canvas? (classic garden)
 
 The garden is drawn on a single `<canvas>`. With hundreds of animated flowers, thousands of grass blades and particles, one canvas performs far better than thousands of SVG/DOM nodes. Flowers are rendered once into cached sprites (refreshed only when their bloom stage changes), cropped to their measured outline once fully bloomed, and the breeze is applied with a cheap skew. The big cherry tree is grown once by recursive branching into a single image. The nearest row of flowers is drawn at low resolution and stretched, which reads as a camera's shallow depth of field and works in every browser (unlike canvas `filter`, which Safari has long lacked). Grass is batched by colour. The focused flower is drawn live, in full detail, on a second canvas above the blurred garden. Animation pauses automatically when the tab is hidden.
 
@@ -100,6 +106,7 @@ The garden is drawn on a single `<canvas>`. With hundreds of animated flowers, t
 2. Add it to `SPECIES_ORDER`, and give it a dance in `src/animations/dancing.js` and an opening curve in `src/animations/blooming.js`.
 3. Add its card info to `src/data/flowers.js`, and messages to both message files.
 4. Add it to the `types` list in `buildGarden()` (`src/garden/world.js`).
+5. Add a photograph at `public/images/flowers/<key>.webp` (square, about 640 px) for its card and panel, and, if it appears in the garden pictures, its positions in `src/garden/photo/hotspots.js`.
 
 ### Motivational messages
 Append lines to the flower's array in `src/data/dailyMessages.js` (shared daily) or `src/data/surpriseMessages.js` (personal reminders). Keep them short, warm and genuine. The tests check for at least 50 unique daily messages per flower, and that the daily and surprise lists don't overlap.
@@ -123,4 +130,4 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which installs, tests,
 
 ## Credits & licence
 
-All code, flower drawings, music and messages are original to this project. Fonts: Great Vibes, Dancing Script, Cormorant Garamond and Nunito Sans (SIL Open Font License, via Google Fonts).
+All code, flower drawings, music and messages are original to this project. The garden photographs (`public/images/garden-*.webp`) and flower photographs (`public/images/flowers/`) were generated with AI image generation (via Figma) for this project; they do not show real places. Fonts: Great Vibes, Dancing Script, Cormorant Garamond and Nunito Sans (SIL Open Font License, via Google Fonts).

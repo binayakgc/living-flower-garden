@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import GardenCanvas from './components/Garden/GardenCanvas.jsx';
+import PhotoGarden from './components/Garden/PhotoGarden.jsx';
 import HintSign from './components/Garden/HintSign.jsx';
 import Welcome from './components/Welcome/Welcome.jsx';
 import Navigation from './components/Navigation/Navigation.jsx';
@@ -14,6 +15,9 @@ import { useDailyMessages, useSurpriseMessages } from './hooks/useDailyMessages.
 import { useMusicPlayer } from './hooks/useMusicPlayer.js';
 import { useReducedMotion } from './hooks/useReducedMotion.js';
 import { loadPref, savePref } from './utils/storage.js';
+
+// The photographic garden is the default; ?classic shows the original illustrated garden.
+const CLASSIC = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('classic');
 
 const wideScreen = () => typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerHeight >= 680;
 
@@ -107,7 +111,7 @@ export default function App() {
           else {
             gaps.sort((x, y) => x - y);
             const avg = gaps.reduce((x, y) => x + y, 0) / gaps.length;
-            console.log(`FPS_REPORT avg=${avg.toFixed(1)}ms fps=${(1000 / avg).toFixed(0)} p95=${gaps[Math.floor(gaps.length * 0.95)].toFixed(1)}ms visible=${engineRef.current?.flowers.filter((f) => f.onscreen).length}`);
+            console.log(`FPS_REPORT avg=${avg.toFixed(1)}ms fps=${(1000 / avg).toFixed(0)} p95=${gaps[Math.floor(gaps.length * 0.95)].toFixed(1)}ms visible=${engineRef.current?.flowers?.filter((f) => f.onscreen).length ?? 0}`);
           }
         };
         requestAnimationFrame(tick);
@@ -125,8 +129,10 @@ export default function App() {
   const ui = entered;
 
   return (
-    <div className="app" style={{ '--tray-h': trayOpen && !focused ? '395px' : '118px' }}>
-      <GardenCanvas engineRef={engineRef} env={time.env} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />
+    <div className="app" style={{ '--tray-h': trayOpen && !focused ? '402px' : '128px' }}>
+      {CLASSIC
+        ? <GardenCanvas engineRef={engineRef} env={time.env} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />
+        : <PhotoGarden engineRef={engineRef} period={time.period} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />}
 
       <Navigation timeMode={time.mode} period={time.period} onTimeChange={time.setMode} visible={ui} />
       <DailyGreeting period={time.period} dayLabel={dayLabel} visible={ui} />

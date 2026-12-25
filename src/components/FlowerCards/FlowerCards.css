@@ -1,10 +1,11 @@
 .flower-tray {
   position: fixed; left: 50%; bottom: 0; z-index: 14;
   width: min(1600px, calc(100% - 40px));
-  transform: translate(-50%, calc(100% - 50px - var(--tray-gap, 62px)));
+  --tray-gap: 70px;
+  transform: translate(-50%, calc(100% - 50px - var(--tray-gap)));
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
 }
-.flower-tray.open { transform: translate(-50%, calc(-1 * var(--tray-gap, 62px))); }
+.flower-tray.open { transform: translate(-50%, calc(-1 * var(--tray-gap))); }
 .flower-tray.hidden { transform: translate(-50%, 110%); opacity: 0; pointer-events: none; }
 .flower-tray-body { transition: opacity 0.4s ease, visibility 0.4s; }
 .flower-tray:not(.open) .flower-tray-body { opacity: 0; visibility: hidden; }
@@ -25,48 +26,66 @@
 .tray-chevron { font: 600 0.8rem var(--sans); opacity: 0.85; }
 
 .flower-tray-body {
-  position: relative; padding: 16px 14px; border-radius: 0 28px 28px 28px;
-  background: linear-gradient(180deg, rgba(255, 250, 244, 0.3), rgba(255, 246, 236, 0.18));
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 20px 50px rgba(60, 40, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(16px) saturate(1.35); -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  position: relative; padding: 14px 12px; border-radius: 0 30px 30px 30px;
+  background: linear-gradient(180deg, rgba(255, 250, 246, 0.26), rgba(255, 240, 232, 0.14));
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 24px 60px rgba(60, 30, 30, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(18px) saturate(1.35); -webkit-backdrop-filter: blur(18px) saturate(1.35);
 }
 .flower-row {
-  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
-  padding: 4px 4px 6px; scrollbar-width: none; overscroll-behavior-x: contain;
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 6px 4px 8px; scrollbar-width: none; overscroll-behavior-x: contain;
 }
 .flower-row::-webkit-scrollbar { display: none; }
 .flower-card {
-  flex: 0 0 clamp(156px, calc((100vw - 190px) / 8), 186px); scroll-snap-align: start;
+  position: relative; flex: 0 0 clamp(146px, calc((100% - 7 * 12px) / 8), 200px); scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: 8px 10px 14px; border-radius: 22px;
-  background: linear-gradient(180deg, rgba(255, 252, 248, 0.62) 0%, rgba(255, 246, 238, 0.82) 55%, rgba(255, 248, 242, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 24px rgba(70, 45, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  padding: 6px 8px 12px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 246, 240, 0.5) 0%, rgba(255, 244, 236, 0.72) 50%, rgba(255, 247, 241, 0.84) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 28px rgba(70, 40, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+  animation: card-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.flower-card:hover { transform: translateY(-6px); box-shadow: 0 18px 32px rgba(70, 45, 25, 0.22); }
-.flower-card-art {
-  position: relative; width: 100%; height: 100px; border-radius: 16px;
-  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 22%, rgba(255, 240, 220, 0.9)) 0%, rgba(255, 255, 255, 0) 72%);
+.flower-card:nth-child(2) { animation-delay: 0.05s; } .flower-card:nth-child(3) { animation-delay: 0.1s; }
+.flower-card:nth-child(4) { animation-delay: 0.15s; } .flower-card:nth-child(5) { animation-delay: 0.2s; }
+.flower-card:nth-child(6) { animation-delay: 0.25s; } .flower-card:nth-child(7) { animation-delay: 0.3s; }
+.flower-card:nth-child(8) { animation-delay: 0.35s; } .flower-card:nth-child(n+9) { animation-delay: 0.4s; }
+@keyframes card-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.flower-tray:not(.open) .flower-card { animation: none; }
+.flower-card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 26%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%);
+  opacity: 0.8; transition: opacity 0.4s ease;
 }
-.flower-art { width: 100%; height: 100%; display: block; }
+.flower-card:hover { transform: translateY(-8px); box-shadow: 0 22px 40px rgba(70, 40, 30, 0.26), 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 26px color-mix(in srgb, var(--accent) 40%, transparent); }
+.flower-card:hover::before { opacity: 1; }
+.flower-card-art { position: relative; width: 100%; aspect-ratio: 1 / 0.66; margin-bottom: 0; }
+.flower-card-art img {
+  position: absolute; inset: -6% -4% -10%; width: 108%; height: 116%; object-fit: cover; object-position: 50% 42%;
+  -webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 46%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 58% 60% at 50% 46%, #000 52%, transparent 100%);
+  filter: saturate(1.08) drop-shadow(0 6px 10px rgba(80, 40, 20, 0.12));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.flower-card:hover .flower-card-art img { transform: scale(1.08) rotate(-1.5deg); }
 .flower-card-badge {
-  position: absolute; top: 4px; right: 2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-  font: 700 0.8rem/1 var(--sans); color: #fff; background: var(--btn); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  position: absolute; top: 2px; right: 0; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  font: 700 0.8rem/1 var(--sans); color: var(--btn-text, #fff); background: var(--btn); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
-.flower-card h3 { margin: 6px 0 4px; font: 600 1.12rem/1.15 var(--sans); color: #2b2622; letter-spacing: 0.005em; }
-.flower-card-tagline { margin: 0 0 10px; font: 400 0.88rem/1.35 var(--sans); color: #3d3631; min-height: 2.7em; text-wrap: balance; }
+.flower-card h3 { position: relative; margin: 2px 0 3px; font: 700 1.06rem/1.15 var(--sans); color: #2b211d; letter-spacing: -0.005em; white-space: nowrap; }
+.flower-card-tagline { position: relative; margin: 0 0 10px; font: 400 0.84rem/1.32 var(--sans); color: #3f322c; min-height: 2.7em; text-wrap: balance; }
 .flower-card-btn {
-  margin-top: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; min-height: 36px; border-radius: 999px; white-space: nowrap;
-  font: 600 0.9rem/1 var(--sans); color: var(--btn-text, #fff); background: var(--btn);
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--btn) 45%, rgba(0, 0, 0, 0.12)), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  border: 1px solid color-mix(in srgb, var(--btn) 80%, white);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  position: relative; margin-top: auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px; min-height: 36px; border-radius: 999px; white-space: nowrap;
+  font: 600 0.92rem/1 var(--sans); color: var(--btn-text, #fff); background: var(--btn);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--btn) 45%, rgba(0, 0, 0, 0.12)), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  border: 1.5px solid color-mix(in srgb, var(--btn) 70%, white);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
 }
-.flower-card-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.flower-card-btn:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 12px 22px color-mix(in srgb, var(--btn) 55%, rgba(0, 0, 0, 0.14)); }
 .flower-card-btn span { display: inline-block; transition: transform 0.2s ease; }
-.flower-card-btn:hover span { transform: translateX(3px); }
+.flower-card-btn:hover span { transform: translateX(4px); }
 
 .tray-arrow {
   position: absolute; top: 50%; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
@@ -84,6 +103,10 @@
   .flower-tray-tab { min-width: 0; margin-left: 10px; }
   .tray-line { display: none; }
   .flower-tray-body { border-radius: 22px 22px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-  .flower-card { flex-basis: 150px; }
-  .flower-card-art { height: 96px; }
+  .flower-card { flex-basis: 148px; }
 }
+
+/* only the tab and the open panel take clicks; the rest of the tray's box must not block the garden */
+.flower-tray { pointer-events: none; }
+.flower-tray-tab, .flower-tray.open .flower-tray-body { pointer-events: auto; }
+.flower-tray.hidden .flower-tray-tab { pointer-events: none; }

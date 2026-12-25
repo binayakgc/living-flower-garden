@@ -1,19 +1,16 @@
-import { useRef, useState } from 'react';
-import FlowerArt from '../FlowerArt/FlowerArt.jsx';
-import { FLOWERS } from '../../data/flowers.js';
+import { useRef } from 'react';
+import { FLOWERS, flowerImage } from '../../data/flowers.js';
 import './FlowerCards.css';
 
 function FlowerCard({ flower, visited, onVisit, open }) {
-  const [bloomKey, setBloomKey] = useState(0);
   return (
     <article
       className="flower-card"
       style={{ '--accent': flower.accent, '--btn': flower.button, '--btn-text': flower.buttonText || '#fff' }}
-      onMouseEnter={() => setBloomKey((k) => k + 1)}
       title={flower.symbol}
     >
       <div className="flower-card-art">
-        <FlowerArt type={flower.key} bloomKey={bloomKey} active={open} />
+        <img src={flowerImage(flower.key)} alt="" loading={open ? 'eager' : 'lazy'} decoding="async" draggable="false" />
         {visited && <span className="flower-card-badge" title="You've visited this flower" aria-label="visited">♡</span>}
       </div>
       <h3>{flower.name}</h3>

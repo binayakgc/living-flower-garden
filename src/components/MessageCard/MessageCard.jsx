@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import FlowerArt from '../FlowerArt/FlowerArt.jsx';
+import { flowerImage } from '../../data/flowers.js';
 import './MessageCard.css';
 
 const Mark = () => (
@@ -21,6 +21,15 @@ const Ornament = ({ className = '' }) => (
     <circle cx="110" cy="7" r="1.8" />
   </svg>
 );
+
+// a few petals drifting down over the flower photograph
+const PETALS = Array.from({ length: 9 }, (_, i) => ({
+  left: `${8 + ((i * 37) % 84)}%`,
+  animationDelay: `${(i * 1.13) % 6}s`,
+  animationDuration: `${6 + ((i * 7) % 5)}s`,
+  '--drift': `${((i % 3) - 1) * 30}px`,
+  '--s': `${0.7 + ((i * 13) % 6) / 10}`,
+}));
 
 /**
  * Glass card for the focused flower: today's shared message, personal
@@ -56,7 +65,7 @@ export default function MessageCard({ flower, daily, dayLabel, surprise, onSurpr
             <p className="message-label">
               Today’s message · <time title="Messages change at midnight UTC, for everyone at once">{dayLabel}</time>
             </p>
-            <blockquote className="message-quote" key={`d-${flower.key}`}>{daily} <span aria-hidden="true">♡</span></blockquote>
+            <blockquote className="message-quote" key={`d-${flower.key}`}>{daily}{'\u00a0'}<span aria-hidden="true">♡</span></blockquote>
             <Ornament className="short" />
 
             <div className={`surprise ${surprise ? 'has' : ''}`}>
@@ -67,7 +76,7 @@ export default function MessageCard({ flower, daily, dayLabel, surprise, onSurpr
                 </div>
               )}
               <button type="button" className="surprise-btn" onClick={onSurprise} tabIndex={visible ? 0 : -1}>
-                Give me another little reminder ♡
+                Another little reminder ♡
               </button>
             </div>
 
@@ -82,7 +91,8 @@ export default function MessageCard({ flower, daily, dayLabel, surprise, onSurpr
           </div>
           <div className="message-art" aria-hidden="true">
             <span className="message-glow" />
-            <FlowerArt key={flower.key} type={flower.key} active={visible} className="large" />
+            <img key={flower.key} src={flowerImage(flower.key)} alt="" decoding="async" draggable="false" />
+            <span className="message-petals">{PETALS.map((p, i) => <i key={i} style={p} />)}</span>
           </div>
         </>
       )}
