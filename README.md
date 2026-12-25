@@ -10,7 +10,7 @@ Everything you see is drawn with code: every petal, leaf, blade of grass, hill a
 
 | | |
 |---|---|
-| **Living garden** | ~400 procedurally generated flowers in natural clusters, layered hills, clouds, wildflower patches, shadows, wind gusts, pollen, floating petals, butterflies and birds. The meadow wraps around, so it feels endless. |
+| **Living garden** | ~600 procedurally generated flowers in natural clusters, a large cherry tree framing the scene, hazy mountains and rolling hills, a carpet of distant wildflowers, shadows, wind gusts, pollen, drifting petals, soft out-of-focus light, butterflies and birds. The meadow wraps around, so it feels endless. |
 | **10 species** | Rose, Sunflower, Tulip, Daisy, Lavender, Lily, Cherry Blossom (a small tree), Orchid, Cosmos and Bluebell. Each has its own petals, leaves, proportions, blooming style and dance. |
 | **Blooming** | Bud → stem grows → leaves unfold → petals open, at a different pace for each species. Late bloomers sprout while you visit, and flowers re-bloom now and then. |
 | **Dancing** | Every flower has its own timeline (frequency, amplitude, phase, curve and direction). Sunflowers turn towards the light, tulips bend and spring back, lavender rolls in waves, orchids barely move except for their petals. The mouse brushes flowers and grass aside. |
@@ -18,7 +18,7 @@ Everything you see is drawn with code: every petal, leaf, blade of grass, hill a
 | **Daily messages** | 50+ hand-written messages per flower. The same message for every visitor all day, stable across refreshes; it changes at 00:00 UTC. |
 | **Surprise messages** | *“Give me another little reminder ♡”*: a separate 30-message pool per flower, random per visitor, with no repeats until all have been seen. |
 | **Garden Radio ♡** | 14 original generative tracks across soft piano, garden lo-fi, gentle acoustic, dreamy instrumental, relaxing ambient and nature ambience. Includes crossfades, auto-advance, shuffle, repeat, track list, volume, mute, and time-of-day recommendations. |
-| **Four environments** | Morning, afternoon, evening and night, each with its own sky, light, tint, shadows, dew, birds, butterflies, stars, moon, fireflies and glowing flowers. Automatic mode follows the local clock with smooth blending; manual choices override it. |
+| **Four environments** | A **Day / Night** switch, plus a menu with Automatic, Morning, Afternoon (the golden-hour look), Evening and Night, each with its own sky, light, tint, shadows, dew, birds, butterflies, stars, moon, fireflies and glowing flowers. Automatic mode follows the local clock with smooth blending; manual choices override it. |
 | **Accessible & responsive** | Desktop, tablet and phone layouts. Touch-friendly, keyboard support (← → to wander, Esc to go back), reduced-motion support, readable contrast. |
 | **Private** | No accounts and no tracking. Preferences (volume, shuffle, time mode, visited flowers, surprise progress) stay in `localStorage` on the visitor's device. |
 
@@ -77,9 +77,13 @@ tests/                       – Vitest unit tests
 .github/workflows/deploy.yml – build, test and deploy to GitHub Pages
 ```
 
+### Design
+
+The look follows a design reference: a golden-hour meadow framed by a cherry tree, a glass **Our Flower Collection** panel with colour-coded *Visit Flower* buttons, a glass message card with the flower drawn beside its message, a Day / Night switch, a wooden hint sign, and a music button at the bottom left. Fonts: Great Vibes (titles), Dancing Script (messages and the sign), Cormorant Garamond and Nunito Sans.
+
 ### Why canvas?
 
-The garden is drawn on a single `<canvas>`. With hundreds of animated flowers, thousands of grass blades and particles, one canvas performs far better than thousands of SVG/DOM nodes. Flowers are rendered once into cached sprites (refreshed only when their bloom stage changes), and the breeze is applied with a cheap skew. Grass is batched by colour. The focused flower is drawn live, in full detail, on a second canvas above the blurred garden. Animation pauses automatically when the tab is hidden.
+The garden is drawn on a single `<canvas>`. With hundreds of animated flowers, thousands of grass blades and particles, one canvas performs far better than thousands of SVG/DOM nodes. Flowers are rendered once into cached sprites (refreshed only when their bloom stage changes), cropped to their measured outline once fully bloomed, and the breeze is applied with a cheap skew. The big cherry tree is grown once by recursive branching into a single image. The nearest row of flowers is drawn at low resolution and stretched, which reads as a camera's shallow depth of field and works in every browser (unlike canvas `filter`, which Safari has long lacked). Grass is batched by colour. The focused flower is drawn live, in full detail, on a second canvas above the blurred garden. Animation pauses automatically when the tab is hidden.
 
 ## How it works
 
@@ -115,8 +119,8 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which installs, tests,
 - Run `npm test` before pushing. CI runs the same tests and blocks deployment if they fail.
 - Visual tweaks: colours and lighting for each time of day live in `src/data/environments.js`, and layout density in `buildGarden()`.
 - Performance knobs: the grass count in `buildGrass()`, the cluster count `P` in `buildGarden()`, and the particle caps in `particles.js`.
-- Development-only test URL: `/?enter&time=evening&tray=0&focus=rose` skips the welcome screen (ignored in production builds).
+- Development-only test URL: `/?enter&time=evening&tray=0&focus=rose` skips the welcome screen; add `&fps=20000` to log a real frame-rate report to the console after 20 s. In development, `window.__bloom.prof = {}` collects per-stage render timings. All of this is ignored in production builds.
 
 ## Credits & licence
 
-All code, flower drawings, music and messages are original to this project. Fonts: Great Vibes, Cormorant Garamond and Nunito Sans (SIL Open Font License, via Google Fonts).
+All code, flower drawings, music and messages are original to this project. Fonts: Great Vibes, Dancing Script, Cormorant Garamond and Nunito Sans (SIL Open Font License, via Google Fonts).

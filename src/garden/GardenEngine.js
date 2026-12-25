@@ -16,6 +16,10 @@ import { Particles, hueGlow } from './particles.js';
 import { buildGarden, buildGrass, wrapDelta, wind, HORIZON, GROUND_BOTTOM } from './world.js';
 import { drawSky, drawHills, drawGround, drawGroundDetail, applyTint, drawLight, getLight } from './scene.js';
 import { blendEnv } from '../data/environments.js';
+// The garden is framed like the design reference: horizon about a quarter of the
+// way down, so the meadow fills most of the screen.
+const GARDEN_Z = 1.3;
+import { HeroTree } from './heroTree.js';
 import { spriteFor, releaseSprites, GRASS_COLS, grassBucket } from './sprites.js';
 
 const FOCUS_DESKTOP_MIN = 900;
@@ -40,6 +44,7 @@ export class GardenEngine {
 
     this.cam = new Camera();
     this.butterflies = new Butterflies();
+    this.tree = new HeroTree();
     this.butterflies.setFlowers(this.flowers);
     this.particles = new Particles();
 
@@ -190,8 +195,10 @@ export class GardenEngine {
 
   focusZoom(f) {
     const R = f.sp.headR * f.sc;
-    const desired = Math.min(this.vw, this.vh) * (this.vw >= FOCUS_DESKTOP_MIN ? 0.17 : 0.15);
-    return clamp(desired / (R * this.s), 1.3, 7);
+    // on desktop the card shows the flower large, so the garden view zooms more gently
+    const desired = Math.min(this.vw, this.vh) * (this.vw >= FOCUS_DESKTOP_MIN ? 0.1 : 0.15);
+    // desktop keeps the garden recognisable behind the card; phones zoom in closer
+    return clamp(desired / (R * this.s), 1.7, this.vw >= FOCUS_DESKTOP_MIN ? 2.6 : 7);
   }
 
   cameraTarget() {
@@ -201,9 +208,9 @@ export class GardenEngine {
       return { x: this.xEff(f.x) + f.hx, y: f.y + f.hy, z: this.focusZoom(f), ax: desk ? 0.31 : 0.5, ay: desk ? 0.52 : 0.3 };
     }
     if (this.mode === 'intro') {
-      return { x: this.gardenX + Math.sin(this.t * 0.08) * 30, y: this.gardenCamY(1) - 300, z: 1.2, ax: 0.5, ay: 0.5 };
+      return { x: this.gardenX + Math.sin(this.t * 0.08) * 30, y: this.gardenCamY(GARDEN_Z) - 260, z: GARDEN_Z * 0.92, ax: 0.5, ay: 0.5 };
     }
-    return { x: this.gardenX, y: this.gardenCamY(1), z: 1, ax: 0.5, ay: 0.5 };
+    return { x: this.gardenX, y: this.gardenCamY(GARDEN_Z), z: GARDEN_Z, ax: 0.5, ay: 0.5 };
   }
 
   /* ----------------------------------------------------------------- input */
@@ -440,10 +447,19 @@ export class GardenEngine {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
+    // dev-only per-stage timings: set window.__bloom.prof = {} in the console
+    const prof = this.prof;
+    let pt = prof ? performance.now() : 0;
+    const mark = prof ? (k) => { const n = performance.now(); prof[k] = (prof[k] || 0) + n - pt; pt = n; } : () => {};
     drawSky(ctx, v);
+    mark('sky');
     this.butterflies.drawBirds(ctx, v, env);
     drawHills(ctx, v);
+    mark('hills');
+    this.tree.draw(ctx, v, v.sy(HORIZON), this.focusAmt);
+    mark('tree');
     drawGround(ctx, v);
+    mark('ground');
 
     this.worldTransform(ctx, v);
     drawGroundDetail(ctx, v);
@@ -464,8 +480,23 @@ export class GardenEngine {
     // broken by flowers, which keeps depth order correct and draw calls low.
     let bucket = -1;
     const flush = () => { if (bucket >= 0) ctx.fill(); bucket = -1; };
-    const pxBase = v.s * Math.min(Math.max(this.cam.z, 1), 1.3) * dpr;
+    const pxBase = v.s * Math.min(Math.max(this.cam.z, 1), 1.6) * dpr;
     let sprites = 0;
+
+    mark('detail');
+    // Ground shadows for every visible flower in one path (long and angled in the evening).
+    ctx.fillStyle = `rgba(25,55,25,${shadowA})`;
+    ctx.beginPath();
+    for (const f of this.flowers) {
+      if (f.grow <= 0 || f.sc < 0.62 || f.y < v.topY) continue;
+      const dx = wrapDelta(f.x - v.cx);
+      const sh = f.sp.shadow * f.sc * Math.max(0.3, f.grow);
+      if (Math.abs(dx) > v.halfW + sh * 3) continue;
+      const x = v.cx + dx + sDir * sLen * sh * 0.55, rx = sh * (1 + sLen * 0.45);
+      ctx.moveTo(x + rx, f.y + 1);
+      ctx.ellipse(x, f.y + 1, rx, sh * 0.26, 0, 0, TAU);
+    }
+    ctx.fill();
 
     for (const d of this.drawables) {
       if (d.y < v.topY - 5) continue;
@@ -509,12 +540,6 @@ export class GardenEngine {
 
       ctx.save();
       ctx.translate(x, f.y);
-      // natural shadow, long and angled in the evening
-      const sh = f.sp.shadow * f.sc * Math.max(0.3, f.grow);
-      ctx.fillStyle = `rgba(25,55,25,${shadowA})`;
-      ctx.beginPath();
-      ctx.ellipse(sDir * sLen * sh * 0.55, 1, sh * (1 + sLen * 0.45), sh * 0.26, 0, 0, TAU);
-      ctx.fill();
       ctx.scale(f.sc, f.sc);
       ctx.globalAlpha = 0.6 + 0.4 * clamp((f.y - HORIZON) / 150, 0, 1);
       if ((f === this.hovered || f.glow > 0) && f.hr) {
@@ -527,10 +552,13 @@ export class GardenEngine {
         ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
       }
       // cached sprite, swayed with a skew so the whole plant bends from its base
-      const spr = spriteFor(f, Math.round(f.sc * pxBase * 20) / 20);
+      // the nearest row is rendered at low resolution and stretched, which reads
+      // as a camera's shallow depth of field (works in every browser, unlike ctx.filter)
+      const soft = f.y > 962 && this.mode !== 'focus' ? 0.38 : 1;
+      const spr = spriteFor(f, Math.round(f.sc * pxBase * soft * 20) / 20);
       const k = -f.bend / f.h;
       ctx.transform(1, 0, k, 1, 0, 0);
-      ctx.drawImage(spr.c, -spr.halfW, -spr.top, spr.halfW * 2, spr.top + spr.bottom);
+      ctx.drawImage(spr.c, spr.x0, -spr.top, spr.w, spr.top + spr.bottom);
       ctx.restore();
       sprites++;
       const hd = spr.hd;
@@ -543,13 +571,17 @@ export class GardenEngine {
       f.ssr = f.hr * v.K;
     }
     flush();
+    mark('world');
     if (this.t - (this.lastSweep || 0) > 5) { this.lastSweep = this.t; releaseSprites(this.flowers, 240); }
 
     this.butterflies.draw(ctx, v);
     this.particles.draw(ctx, v, env, t);
 
+    mark('bugs+particles');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     applyTint(ctx, v);
+    mark('tint');
+    this.tree.drawPetals(ctx, v, dt, this.focusAmt);
 
     // luminous layer: flowers glowing softly at night, fireflies, pollen, dew
     this.worldTransform(ctx, v);
@@ -569,6 +601,8 @@ export class GardenEngine {
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawLight(ctx, v);
+    this.tree.drawBokeh(ctx, v);
+    mark('glow+light');
 
     this.renderFocus(v);
 

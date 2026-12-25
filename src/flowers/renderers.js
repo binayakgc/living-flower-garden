@@ -1032,9 +1032,14 @@ export function drawMini(ctx, f, t, w, h, dpr) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   // crop the lower stem so the bloom fills the card (except the tree)
-  const crop = f.type === 'cherry' ? 0 : 0.3;
-  const fitH = (f.type === 'cherry' ? f.h + 70 : f.h + sp.headR * sp.fit * 1.6) - f.h * crop;
-  const s = Math.min((h - 10) / fitH, (w - 12) / sp.width);
+  // tall species lose more stem; tulips and lavender keep their leaves in view
+  // show a short length of stem in proportion to the bloom, like a close-up
+  const STEM = { tulip: 3, lavender: 2.6, bluebell: 2.4, orchid: 2.4, sunflower: 1.5, lily: 2 };
+  const crop = f.type === 'cherry' ? 0 : Math.max(0, 1 - (sp.headR * (STEM[f.type] ?? 1.8)) / f.h);
+  const headroom = f.type === 'tulip' || f.type === 'lavender' ? 1.7 : 1.05;
+  const fitH = (f.type === 'cherry' ? f.h + 70 : f.h + sp.headR * sp.fit * headroom) - f.h * crop;
+  // size by the bloom itself (leaves may run off the card edge, which reads as a close-up)
+  const s = f.type === 'cherry' ? Math.min((h - 10) / fitH, (w - 12) / sp.width) : Math.min((h - 6) / fitH, (w * 0.34) / sp.headR);
   ctx.translate(w / 2 + (sp.offset || 0) * f.h * s, h - 6 + f.h * crop * s);
   ctx.scale(s, s);
   ctx.fillStyle = 'rgba(40,70,30,.14)';

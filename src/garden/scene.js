@@ -16,24 +16,34 @@ const patches = Array.from({ length: 80 }, () => {
   const d = (y - HORIZON) / 570;
   return { x: r() * WORLD_W, y, rx: (60 + r() * 150) * (0.4 + d), light: r() < 0.5 };
 });
-const SPECK_COLS = ['#f7c6d2', '#ffffff', '#f6e08a', '#c9b6ea', '#f3a8b8', '#bcd4f6', '#ffd7a8'];
+const SPECK_COLS = ['#f7b6c8', '#fff6ea', '#ffd35a', '#b9a0e6', '#ef7f9c', '#ffb36b', '#e9475f', '#ffe9a8'];
 // distant wildflower patches: clusters of colour dots that thin out towards the horizon
 const specks = [];
-for (let p = 0; p < 140; p++) {
-  const cx = r() * WORLD_W, cy = HORIZON + 4 + Math.pow(r(), 1.6) * 230;
+for (let p = 0; p < 420; p++) {
+  const cx = r() * WORLD_W, cy = HORIZON + 3 + Math.pow(r(), 1.5) * 300;
   const col = SPECK_COLS[Math.floor(r() * SPECK_COLS.length)];
-  const n = 10 + Math.floor(r() * 18), spread = 30 + r() * 60;
+  const n = 16 + Math.floor(r() * 26), spread = 30 + r() * 70;
   for (let i = 0; i < n; i++) {
     specks.push({ x: cx + (r() - 0.5) * spread * 2, y: Math.max(HORIZON + 2, cy + (r() - 0.5) * spread * 0.35), c: r() < 0.8 ? col : SPECK_COLS[Math.floor(r() * SPECK_COLS.length)], s: 0.9 + r() * 1.5 });
   }
 }
 
+const specksByCol = new Map();
+for (const s of specks) {
+  if (!specksByCol.has(s.c)) specksByCol.set(s.c, []);
+  specksByCol.get(s.c).push(s);
+}
+
 const HILLS = [
+  { par: 0.06, zf: 0.05, base: 412, a1: 72, f1: 0.0016, a2: 22, f2: 0.0045, a3: 6, f3: 0.013, p: 0.7, key: 'mountain', haze: 0.55, ridge: true },
   { par: 0.12, zf: 0.1, base: 404, a1: 40, f1: 0.0021, a2: 18, f2: 0.0057, a3: 6, f3: 0.017, p: 1.3, key: 'hillFar', haze: 0.35 },
   { par: 0.25, zf: 0.2, base: 418, a1: 24, f1: 0.0033, a2: 10, f2: 0.0081, a3: 4, f3: 0.021, p: 4.1, key: 'hillMid', haze: 0.18, trees: true },
-  { par: 0.45, zf: 0.35, base: 428, a1: 12, f1: 0.0047, a2: 6, f2: 0.011, a3: 2, f3: 0.03, p: 2.2, key: 'hillNear', haze: 0.05 },
+  { par: 0.45, zf: 0.35, base: 428, a1: 12, f1: 0.0047, a2: 6, f2: 0.011, a3: 2, f3: 0.03, p: 2.2, key: 'hillNear', haze: 0.05, trees: true, sparse: true },
 ];
-const hillY = (x, L) => L.base - (Math.sin(x * L.f1 + L.p) * L.a1 + Math.sin(x * L.f2 + L.p * 2.3) * L.a2 + Math.sin(x * L.f3 + 1.7) * L.a3) - L.a1 * 0.6;
+const hillY = (x, L) => L.ridge
+  // distant mountains: sharp ridges from folded sines
+  ? L.base - Math.pow(1 - Math.abs(Math.sin(x * L.f1 + L.p)), 1.6) * L.a1 - (1 - Math.abs(Math.sin(x * L.f2 + L.p * 2.3))) * L.a2 - Math.sin(x * L.f3 + 1.7) * L.a3
+  : L.base - (Math.sin(x * L.f1 + L.p) * L.a1 + Math.sin(x * L.f2 + L.p * 2.3) * L.a2 + Math.sin(x * L.f3 + 1.7) * L.a3) - L.a1 * 0.6;
 
 /* ---------- cloud sprites, recoloured on demand (cached by quantised colour) ---------- */
 const cloudCache = new Map();
@@ -115,6 +125,14 @@ export function drawSky(ctx, v) {
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, vw, vh);
   }
+  // warm band of light along the horizon
+  if (env.glowAlpha > 0.01) {
+    const band = ctx.createLinearGradient(0, hy - vh * 0.22, 0, hy + 4);
+    band.addColorStop(0, rgb(env.sunGlow, 0));
+    band.addColorStop(1, rgb(env.sunGlow, 0.55 * env.glowAlpha));
+    ctx.fillStyle = band;
+    ctx.fillRect(0, hy - vh * 0.22, vw, vh * 0.22 + 4);
+  }
   if (env.rays > 0.01 && env.sunAlpha > 0.05) {
     ctx.save();
     ctx.translate(sunX, sunY);
@@ -125,8 +143,8 @@ export function drawSky(ctx, v) {
       ctx.fillStyle = rgb(env.sunCore, (0.035 + 0.02 * Math.sin(t * 0.3 + i * 1.7)) * env.rays);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(vh * 1.3, -vh * 0.07);
-      ctx.lineTo(vh * 1.3, vh * 0.07);
+      ctx.lineTo(vh * 1.4, -vh * (0.05 + 0.04 * ((i * 7) % 3)));
+      ctx.lineTo(vh * 1.4, vh * (0.05 + 0.04 * ((i * 5) % 3)));
       ctx.fill();
     }
     ctx.restore();
@@ -179,7 +197,9 @@ export function drawHills(ctx, v) {
     const L = HILLS[li];
     const kL = s * (1 + (cam.z - 1) * L.zf);
     const off = cam.x * L.par;
-    const toY = (wy) => (wy - cam.y) * kL + cam.ay * vh;
+    // anchored to the meadow's horizon so hills always meet the ground, at any zoom
+    const hy = v.sy(HORIZON);
+    const toY = (wy) => hy + (wy - HORIZON) * kL;
     const pts = [];
     ctx.beginPath();
     ctx.moveTo(0, vh);
@@ -207,7 +227,7 @@ export function drawHills(ctx, v) {
       const tc = rgb(col.map((c) => c * 0.72));
       const th = rgb(col.map((c) => Math.min(255, c * 0.9)));
       for (let i = i0; i <= i1; i++) {
-        if (hash1(i) > 0.5) continue;
+        if (hash1(i + li * 31) > (L.sparse ? 0.22 : 0.62)) continue;
         const wx = i * 120 + hash1(i + 77) * 70;
         const sx = (wx - off) * kL + cam.ax * vw;
         const by = toY(hillY(wx, L) + 3);
@@ -263,13 +283,26 @@ export function drawGroundDetail(ctx, v) {
     ctx.fillRect(-p.rx, -p.rx, p.rx * 2, p.rx * 2);
     ctx.restore();
   }
-  for (const s of specks) {
-    const dx = wrapDelta(s.x - v.cx);
-    if (Math.abs(dx) > v.halfW) continue;
-    const d = (s.y - HORIZON) / 120;
-    const sz = s.s * (0.35 + d * 0.8);
-    ctx.fillStyle = s.c;
-    ctx.fillRect(v.cx + dx, s.y - sz, sz, sz);
+  // one path per colour keeps thousands of dots cheap
+  for (const [col, list] of specksByCol) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    for (const s of list) {
+      if (s.y < v.topY || s.y > v.botY) continue;
+      const dx = wrapDelta(s.x - v.cx);
+      if (Math.abs(dx) > v.halfW) continue;
+      const d = (s.y - HORIZON) / 120;
+      const sz = s.s * (0.45 + d * 0.8);
+      const x = v.cx + dx;
+      // a plus-shaped dot reads as a tiny round flower and is far cheaper than arc()
+      if (sz < 1.6) ctx.rect(x, s.y - sz, sz, sz);
+      else {
+        const q = sz * 0.3;
+        ctx.rect(x - q, s.y - sz, sz * 0.6 + q * 0, sz);
+        ctx.rect(x - sz * 0.5, s.y - sz * 0.8, sz, sz * 0.6);
+      }
+    }
+    ctx.fill();
   }
 }
 

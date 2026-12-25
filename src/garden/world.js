@@ -21,7 +21,7 @@ export function wrapDelta(d) {
 }
 
 /** Perspective scale for an object standing at world y. */
-export const depthScale = (y) => 0.36 + Math.pow(clamp((y - HORIZON) / 570, 0, 1.1), 1.1) * 1.34;
+export const depthScale = (y) => 0.46 + Math.pow(clamp((y - HORIZON) / 570, 0, 1.1), 0.95) * 1.3;
 
 /** Gusts travel across the meadow from left to right. */
 export function gust(t, x = 0) {
@@ -63,10 +63,11 @@ export function buildGarden(seed = 20261226) {
 
   // cherry trees, spaced along the back of the meadow
   const nCherry = 6;
-  for (let i = 0; i < nCherry; i++) add('cherry', ((i + 0.25 + r() * 0.5) / nCherry) * WORLD_W, 466 + r() * 70);
+  // (the big framing tree is drawn separately; these stay small, far back)
+  for (let i = 0; i < nCherry; i++) add('cherry', ((i + 0.25 + r() * 0.5) / nCherry) * WORLD_W, 448 + r() * 16);
 
   // clusters: cycle species along x so every stretch of garden has variety
-  const P = 63;
+  const P = 100;
   const counts = { sunflower: [3, 5], lavender: [4, 6], daisy: [6, 10], bluebell: [5, 7], cosmos: [5, 8], tulip: [5, 8], rose: [4, 6] };
   for (let p = 0; p < P; p++) {
     const type = types[(p * 4) % types.length];
@@ -90,7 +91,7 @@ export function buildGarden(seed = 20261226) {
   }
 
   // single wildflowers dotted between the clusters (keeps the meadow from feeling planted)
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 140; i++) {
     const type = pick(r, ['daisy', 'cosmos', 'tulip', 'bluebell', 'rose', 'daisy']);
     const x = r() * WORLD_W, y = 470 + r() * 500;
     if (!tooClose(x, y, 30 * depthScale(y) + 8)) add(type, x, y);
@@ -106,7 +107,7 @@ export function buildGarden(seed = 20261226) {
 export function buildGrass(seed = 777) {
   const r = rng(seed);
   const blades = [];
-  const N = 2100;
+  const N = 1500;
   for (let i = 0; i < N; i++) {
     const y = HORIZON + 2 + Math.pow(r(), 0.75) * (GROUND_BOTTOM - HORIZON + 6);
     const d = (y - HORIZON) / 570;

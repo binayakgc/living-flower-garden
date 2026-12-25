@@ -1,66 +1,67 @@
 .flower-tray {
   position: fixed; left: 50%; bottom: 0; z-index: 14;
-  width: min(1240px, calc(100% - 24px));
-  transform: translate(-50%, calc(100% - 46px));
+  width: min(1600px, calc(100% - 40px));
+  transform: translate(-50%, calc(100% - 50px - var(--tray-gap, 62px)));
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
 }
-.flower-tray.open { transform: translate(-50%, -14px); }
+.flower-tray.open { transform: translate(-50%, calc(-1 * var(--tray-gap, 62px))); }
 .flower-tray.hidden { transform: translate(-50%, 110%); opacity: 0; pointer-events: none; }
+.flower-tray-body { transition: opacity 0.4s ease, visibility 0.4s; }
+.flower-tray:not(.open) .flower-tray-body { opacity: 0; visibility: hidden; }
 
+/* the tab sits on the panel's top edge, as in the design */
 .flower-tray-tab {
-  display: inline-flex; align-items: center; gap: 10px; margin-left: 18px;
-  height: 46px; padding: 0 20px 0 16px; border-radius: 22px 22px 0 0;
-  font: 400 1.35rem/1 var(--script-alt); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18));
-  border: 1px solid rgba(255, 255, 255, 0.55); border-bottom: none;
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 12px;
+  height: 50px; margin: 0 0 -1px 0; padding: 0 22px 0 18px; min-width: min(430px, 80vw);
+  border-radius: 26px 26px 0 0; color: #fff; text-shadow: 0 1px 3px rgba(60, 30, 20, 0.35);
+  background: linear-gradient(180deg, rgba(255, 250, 244, 0.38), rgba(255, 248, 240, 0.24));
+  border: 1px solid rgba(255, 255, 255, 0.6); border-bottom: none;
   backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
 }
-.flower-tray-tab:hover { background: rgba(255, 255, 255, 0.4); }
-.tray-icon { font-size: 1.2rem; }
-.tray-chevron { font: 600 0.8rem var(--sans); opacity: 0.8; }
+.flower-tray-tab:hover { background: linear-gradient(180deg, rgba(255, 250, 244, 0.48), rgba(255, 248, 240, 0.3)); }
+.tray-icon { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 1px 2px rgba(60, 30, 20, 0.3)); }
+.tray-title { font: italic 600 1.45rem/1 var(--serif); white-space: nowrap; }
+.tray-line { flex: 1; min-width: 40px; height: 1.5px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.2)); border-radius: 2px; }
+.tray-chevron { font: 600 0.8rem var(--sans); opacity: 0.85; }
 
 .flower-tray-body {
-  position: relative; padding: 14px 10px 14px; border-radius: 26px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.16));
+  position: relative; padding: 16px 14px; border-radius: 0 28px 28px 28px;
+  background: linear-gradient(180deg, rgba(255, 250, 244, 0.3), rgba(255, 246, 236, 0.18));
   border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 18px 50px rgba(30, 50, 30, 0.22);
+  box-shadow: 0 20px 50px rgba(60, 40, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   backdrop-filter: blur(16px) saturate(1.35); -webkit-backdrop-filter: blur(16px) saturate(1.35);
 }
 .flower-row {
-  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
-  padding: 4px 6px 6px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.6) transparent;
-  overscroll-behavior-x: contain;
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 4px 4px 6px; scrollbar-width: none; overscroll-behavior-x: contain;
 }
+.flower-row::-webkit-scrollbar { display: none; }
 .flower-card {
-  flex: 0 0 clamp(168px, 15vw, 196px); scroll-snap-align: start;
+  flex: 0 0 clamp(156px, calc((100vw - 190px) / 8), 186px); scroll-snap-align: start;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: 10px 12px 14px; border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 252, 247, 0.66));
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 8px 22px rgba(40, 60, 35, 0.14);
+  padding: 8px 10px 14px; border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 252, 248, 0.62) 0%, rgba(255, 246, 238, 0.82) 55%, rgba(255, 248, 242, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 24px rgba(70, 45, 25, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
-.flower-card:hover { transform: translateY(-6px); box-shadow: 0 16px 30px rgba(40, 60, 35, 0.2); }
+.flower-card:hover { transform: translateY(-6px); box-shadow: 0 18px 32px rgba(70, 45, 25, 0.22); }
 .flower-card-art {
-  position: relative; width: 100%; height: 108px; border-radius: 14px;
-  background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--accent) 26%, white) 0%, rgba(255, 255, 255, 0) 70%);
+  position: relative; width: 100%; height: 100px; border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 22%, rgba(255, 240, 220, 0.9)) 0%, rgba(255, 255, 255, 0) 72%);
 }
 .flower-art { width: 100%; height: 100%; display: block; }
 .flower-card-badge {
-  position: absolute; top: 4px; right: 4px; padding: 3px 8px; border-radius: 999px;
-  font: 700 0.62rem/1 var(--sans); letter-spacing: 0.04em; text-transform: uppercase;
-  color: var(--btn); background: rgba(255, 255, 255, 0.9);
+  position: absolute; top: 4px; right: 2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  font: 700 0.8rem/1 var(--sans); color: #fff; background: var(--btn); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
-.flower-card h3 { margin: 4px 0 0; font: 600 1.3rem/1.1 var(--serif); color: var(--ink); }
-.flower-card-symbol { margin: 3px 0 6px; font: 600 0.72rem/1.3 var(--sans); color: var(--btn); letter-spacing: 0.02em; }
-.flower-card-message {
-  margin: 0 0 10px; font: italic 400 0.95rem/1.3 var(--serif); color: var(--ink-soft);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.9em;
-}
+.flower-card h3 { margin: 6px 0 4px; font: 600 1.12rem/1.15 var(--sans); color: #2b2622; letter-spacing: 0.005em; }
+.flower-card-tagline { margin: 0 0 10px; font: 400 0.88rem/1.35 var(--sans); color: #3d3631; min-height: 2.7em; text-wrap: balance; }
 .flower-card-btn {
-  margin-top: auto; padding: 8px 16px; min-height: 36px; border-radius: 999px;
-  font: 700 0.82rem/1 var(--sans); color: #fff; background: var(--btn);
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--btn) 40%, transparent);
+  margin-top: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; min-height: 36px; border-radius: 999px; white-space: nowrap;
+  font: 600 0.9rem/1 var(--sans); color: var(--btn-text, #fff); background: var(--btn);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--btn) 45%, rgba(0, 0, 0, 0.12)), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 1px solid color-mix(in srgb, var(--btn) 80%, white);
   transition: transform 0.2s ease, filter 0.2s ease;
 }
 .flower-card-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
@@ -71,14 +72,18 @@
   position: absolute; top: 50%; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
   transform: translateY(-50%); font: 600 1.4rem/1 var(--sans); color: var(--ink);
   background: rgba(255, 255, 255, 0.85); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  opacity: 0; transition: opacity 0.2s ease;
 }
-.tray-arrow.left { left: -6px; }
-.tray-arrow.right { right: -6px; }
+.flower-tray-body:hover .tray-arrow, .tray-arrow:focus-visible { opacity: 1; }
+.tray-arrow.left { left: -10px; }
+.tray-arrow.right { right: -10px; }
 @media (hover: none), (max-width: 700px) { .tray-arrow { display: none; } }
 @media (max-width: 700px) {
-  .flower-tray { width: 100%; }
+  .flower-tray { width: 100%; --tray-gap: 0px; }
   .flower-tray.open { transform: translate(-50%, 0); }
+  .flower-tray-tab { min-width: 0; margin-left: 10px; }
+  .tray-line { display: none; }
   .flower-tray-body { border-radius: 22px 22px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-  .flower-card { flex-basis: 158px; }
-  .flower-card-art { height: 92px; }
+  .flower-card { flex-basis: 150px; }
+  .flower-card-art { height: 96px; }
 }

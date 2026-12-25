@@ -28,10 +28,9 @@ export default function MusicPlayer({ music, period, visible }) {
 
   return (
     <div className={`radio ${visible ? 'show' : ''}`} ref={ref}>
-      <button type="button" className="radio-fab glass-pill" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="radio-panel" aria-label="Garden Radio controls">
-        <span aria-hidden="true">♫</span>
+      <button type="button" className={`radio-fab ${playing ? 'playing' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="radio-panel" aria-label="Garden Radio controls" title={track ? `Garden Radio · ${track.title}` : 'Garden Radio'}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="radio-note-ico"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="6.6" cy="17.6" r="2.6" fill="currentColor" /><circle cx="16.6" cy="15.6" r="2.6" fill="currentColor" /></svg>
         <Eq playing={playing} />
-        <span className="radio-fab-title">{track ? track.title : 'Garden Radio'}</span>
       </button>
 
       {open && (

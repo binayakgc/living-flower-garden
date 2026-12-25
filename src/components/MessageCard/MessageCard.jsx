@@ -1,9 +1,31 @@
 import { useEffect, useRef } from 'react';
+import FlowerArt from '../FlowerArt/FlowerArt.jsx';
 import './MessageCard.css';
 
+const Mark = () => (
+  <svg viewBox="0 0 48 48" className="message-mark" aria-hidden="true">
+    <g transform="translate(24 21)" fill="none" stroke="currentColor" strokeWidth="2">
+      {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} rx="5.5" ry="10" transform={`rotate(${a}) translate(0 -8)`} />)}
+      <circle r="3.2" />
+    </g>
+    <path d="M24 33 Q22 40 25 46" fill="none" stroke="currentColor" strokeWidth="2" />
+  </svg>
+);
+
+/** Thin ornamental rule with a small swirl, like the design's dividers. */
+const Ornament = ({ className = '' }) => (
+  <svg viewBox="0 0 220 14" className={`message-ornament ${className}`} aria-hidden="true" preserveAspectRatio="none">
+    <path d="M2 7 H92" />
+    <path d="M128 7 H218" />
+    <path d="M94 7 c4 -6 10 -6 12 -1 c2 4 -3 6 -5 3 M126 7 c-4 6 -10 6 -12 1 c-2 -4 3 -6 5 -3" />
+    <circle cx="110" cy="7" r="1.8" />
+  </svg>
+);
+
 /**
- * Floating glass card for the focused flower: today's shared message, plus
- * personal surprise reminders that never replace the daily message.
+ * Glass card for the focused flower: today's shared message, personal
+ * surprise reminders (which never replace the daily message), and the
+ * flower itself drawn large beside them.
  */
 export default function MessageCard({ flower, daily, dayLabel, surprise, onSurprise, onBack, onNext, visible }) {
   const backRef = useRef(null);
@@ -18,41 +40,49 @@ export default function MessageCard({ flower, daily, dayLabel, surprise, onSurpr
   return (
     <aside
       className={`message-card ${visible ? 'show' : ''}`}
-      style={flower ? { '--accent': flower.accent, '--btn': flower.button } : undefined}
+      style={flower ? { '--accent': flower.accent, '--btn': flower.button, '--btn-text': flower.buttonText || '#fff' } : undefined}
       aria-hidden={!visible}
       aria-live="polite"
       aria-label={flower ? `${flower.name} message` : undefined}
     >
       {flower && (
         <>
-          <button type="button" className="message-close" onClick={onBack} aria-label="Close and return to the garden" tabIndex={visible ? 0 : -1}>×</button>
-          <p className="message-eyebrow">{flower.symbol}</p>
-          <h2 className="message-title">
-            <span className="message-flourish" aria-hidden="true">✿</span> {flower.name}
-          </h2>
-          <div className="message-rule" aria-hidden="true"><span>❦</span></div>
-          <p className="message-label">Today’s message · <time title="Messages change at midnight UTC, for everyone at once">{dayLabel}</time></p>
-          <blockquote className="message-quote" key={`d-${flower.key}`}>{daily} <span aria-hidden="true">♡</span></blockquote>
+          <button type="button" className="message-close" onClick={onBack} aria-label="Close and return to the garden" tabIndex={visible ? 0 : -1}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <div className="message-text">
+            <h2 className="message-title"><Mark /> {flower.name}</h2>
+            <Ornament />
+            <p className="message-label">
+              Today’s message · <time title="Messages change at midnight UTC, for everyone at once">{dayLabel}</time>
+            </p>
+            <blockquote className="message-quote" key={`d-${flower.key}`}>{daily} <span aria-hidden="true">♡</span></blockquote>
+            <Ornament className="short" />
 
-          <div className={`surprise ${surprise ? 'has' : ''}`}>
-            {surprise && (
-              <div className="surprise-body" key={surprise.text}>
-                <p className="message-label">A little reminder just for you · {surprise.seen} of {surprise.total} found</p>
-                <p className="surprise-text">{surprise.text}</p>
-              </div>
-            )}
-            <button type="button" className="surprise-btn" onClick={onSurprise} tabIndex={visible ? 0 : -1}>
-              Give me another little reminder ♡
-            </button>
+            <div className={`surprise ${surprise ? 'has' : ''}`}>
+              {surprise && (
+                <div className="surprise-body" key={surprise.text}>
+                  <p className="message-label">A little reminder just for you · {surprise.seen} of {surprise.total} found</p>
+                  <p className="surprise-text">{surprise.text}</p>
+                </div>
+              )}
+              <button type="button" className="surprise-btn" onClick={onSurprise} tabIndex={visible ? 0 : -1}>
+                Give me another little reminder ♡
+              </button>
+            </div>
+
+            <div className="message-actions">
+              <button type="button" ref={backRef} className="btn-ghost" onClick={onBack} tabIndex={visible ? 0 : -1}>
+                <span aria-hidden="true">←</span> Back to Garden
+              </button>
+              <button type="button" className="btn-link" onClick={onNext} tabIndex={visible ? 0 : -1}>
+                Next flower <span aria-hidden="true">→</span>
+              </button>
+            </div>
           </div>
-
-          <div className="message-actions">
-            <button type="button" ref={backRef} className="btn-ghost" onClick={onBack} tabIndex={visible ? 0 : -1}>
-              <span aria-hidden="true">←</span> Back to Garden
-            </button>
-            <button type="button" className="btn-soft" onClick={onNext} tabIndex={visible ? 0 : -1}>
-              Next flower <span aria-hidden="true">→</span>
-            </button>
+          <div className="message-art" aria-hidden="true">
+            <span className="message-glow" />
+            <FlowerArt key={flower.key} type={flower.key} active={visible} className="large" />
           </div>
         </>
       )}

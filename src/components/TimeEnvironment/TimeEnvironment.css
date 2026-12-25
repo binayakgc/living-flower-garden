@@ -1,10 +1,22 @@
-.time-env { position: relative; }
-.time-btn { gap: 8px; }
-.time-auto { padding: 2px 7px; border-radius: 999px; font: 700 0.62rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255, 255, 255, 0.55); color: var(--ink-soft); }
+.time-env { position: relative; display: flex; gap: 10px; }
+.daynight { padding: 4px; gap: 2px; height: 44px; background: rgba(255, 255, 255, 0.32); border-color: rgba(255, 255, 255, 0.6); }
+.daynight button {
+  display: inline-flex; align-items: center; gap: 7px; height: 100%; padding: 0 15px; border-radius: 999px;
+  font: 600 0.92rem/1 var(--sans); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.daynight button.on { background: rgba(255, 255, 255, 0.92); color: var(--ink); text-shadow: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.daynight button:not(.on):hover { background: rgba(255, 255, 255, 0.2); }
+.te-ico { width: 18px; height: 18px; }
+.te-ico.sun { fill: #f5a623; }
+.te-ico.moon { fill: currentColor; }
+.te-ico.clock { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.te-more { position: relative; color: #fff; background: rgba(255, 255, 255, 0.22); }
+.te-more.is-auto::after { content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #8fd18a; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8); }
 .time-menu { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; padding: 6px; list-style: none; min-width: 220px; z-index: 40; animation: pop 0.25s ease both; }
 .time-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 12px; text-align: left; font: 600 0.92rem/1.2 var(--sans); color: var(--ink); background: none; }
 .time-menu button:hover { background: rgba(255, 255, 255, 0.6); }
 .time-menu button.active { background: rgba(255, 255, 255, 0.85); }
 .time-menu small { display: block; font: 400 0.72rem var(--sans); color: var(--ink-soft); }
 @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
-@media (max-width: 520px) { .time-label { display: none; } }
+@media (max-width: 520px) { .daynight button span { display: none; } .daynight button { padding: 0 9px; } .time-env { gap: 6px; } }

@@ -95,6 +95,24 @@ export default function App() {
     const q = new URLSearchParams(window.location.search);
     if (q.has('time')) time.setMode(q.get('time'));
     if (q.has('tray')) setTrayOpen(q.get('tray') !== '0');
+    if (q.has('fps')) {
+      // measure real frame intervals for 6 s after the garden has settled
+      setTimeout(() => {
+        const gaps = [];
+        let last = performance.now();
+        const tick = (now) => {
+          gaps.push(now - last);
+          last = now;
+          if (gaps.length < 360) requestAnimationFrame(tick);
+          else {
+            gaps.sort((x, y) => x - y);
+            const avg = gaps.reduce((x, y) => x + y, 0) / gaps.length;
+            console.log(`FPS_REPORT avg=${avg.toFixed(1)}ms fps=${(1000 / avg).toFixed(0)} p95=${gaps[Math.floor(gaps.length * 0.95)].toFixed(1)}ms visible=${engineRef.current?.flowers.filter((f) => f.onscreen).length}`);
+          }
+        };
+        requestAnimationFrame(tick);
+      }, Number(q.get('fps') || 20000));
+    }
     if (!q.has('enter')) return undefined;
     const id = setTimeout(() => {
       handleEnter(false);
@@ -107,7 +125,7 @@ export default function App() {
   const ui = entered;
 
   return (
-    <div className="app" style={{ '--tray-h': trayOpen && !focused ? '300px' : '46px' }}>
+    <div className="app" style={{ '--tray-h': trayOpen && !focused ? '395px' : '118px' }}>
       <GardenCanvas engineRef={engineRef} env={time.env} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />
 
       <Navigation timeMode={time.mode} period={time.period} onTimeChange={time.setMode} visible={ui} />
@@ -118,7 +136,6 @@ export default function App() {
       <FlowerCards
         open={trayOpen}
         onToggle={() => setTrayOpen((o) => !o)}
-        getDaily={getDaily}
         visited={visited}
         onVisit={visit}
         hidden={!ui || !!focused}

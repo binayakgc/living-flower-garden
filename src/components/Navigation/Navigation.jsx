@@ -36,7 +36,7 @@ export default function Navigation({ timeMode, period, onTimeChange, visible }) 
       </header>
       <nav className={`top-controls ${visible ? 'show' : ''}`} aria-label="Garden settings">
         <TimeEnvironment mode={timeMode} period={period} onChange={onTimeChange} />
-        <button type="button" className="glass-pill icon-btn" onClick={() => setAbout(true)} aria-label="About this garden">i</button>
+        <button type="button" className="glass-pill icon-btn info-btn" onClick={() => setAbout(true)} aria-label="About this garden">i</button>
       </nav>
       {about && (
         <div className="about-backdrop" onClick={() => setAbout(false)}>
