@@ -1,0 +1,23 @@
+.welcome {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 252, 245, 0.42), rgba(250, 244, 236, 0.78));
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: opacity 1.6s ease, visibility 1.6s;
+}
+.welcome.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.welcome-inner { max-width: 680px; text-align: center; color: var(--ink); animation: welcome-in 1.6s ease both; }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.welcome-brand { margin: 0; font: 400 clamp(3.6rem, 9vw, 6rem)/1 var(--script); color: #d9688a; text-shadow: 0 4px 24px rgba(217, 104, 138, 0.25); }
+.welcome h1 { margin: 6px 0 12px; font: 500 clamp(1.9rem, 4.4vw, 3rem)/1.15 var(--serif); }
+.welcome-sub { margin: 0 auto 30px; max-width: 520px; font: 400 clamp(1rem, 2vw, 1.15rem)/1.6 var(--sans); color: var(--ink-soft); }
+.welcome-btn {
+  padding: 16px 40px; border-radius: 999px; font: 700 1.1rem/1 var(--sans); color: #fff; letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #e47a9b, #c4609f 55%, #9a72c8);
+  box-shadow: 0 14px 34px rgba(196, 96, 159, 0.4); transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: pulse 3s ease-in-out infinite 2s;
+}
+.welcome-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 40px rgba(196, 96, 159, 0.5); }
+@keyframes pulse { 0%, 100% { box-shadow: 0 14px 34px rgba(196, 96, 159, 0.4); } 50% { box-shadow: 0 14px 44px rgba(196, 96, 159, 0.65); } }
+.welcome-quiet { display: block; margin: 14px auto 0; font: 600 0.85rem var(--sans); color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; background: none; }
+.welcome-greeting { margin: 28px 0 0; font: italic 500 1.2rem/1.4 var(--serif); color: #8a5a7a; }
+.welcome-philosophy { margin: 14px auto 0; max-width: 560px; font: italic 400 1rem/1.55 var(--serif); color: var(--ink-soft); opacity: 0.85; }

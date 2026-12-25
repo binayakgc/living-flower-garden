@@ -1,0 +1,130 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import GardenCanvas from './components/Garden/GardenCanvas.jsx';
+import HintSign from './components/Garden/HintSign.jsx';
+import Welcome from './components/Welcome/Welcome.jsx';
+import Navigation from './components/Navigation/Navigation.jsx';
+import DailyGreeting from './components/DailyGreeting/DailyGreeting.jsx';
+import FlowerCards from './components/FlowerCards/FlowerCards.jsx';
+import MessageCard from './components/MessageCard/MessageCard.jsx';
+import MusicPlayer from './components/MusicPlayer/MusicPlayer.jsx';
+import { FLOWERS, FLOWER_BY_KEY } from './data/flowers.js';
+import { PERIOD_INFO } from './data/environments.js';
+import { useTimeOfDay } from './hooks/useTimeOfDay.js';
+import { useDailyMessages, useSurpriseMessages } from './hooks/useDailyMessages.js';
+import { useMusicPlayer } from './hooks/useMusicPlayer.js';
+import { useReducedMotion } from './hooks/useReducedMotion.js';
+import { loadPref, savePref } from './utils/storage.js';
+
+const wideScreen = () => typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerHeight >= 680;
+
+export default function App() {
+  const engineRef = useRef(null);
+  const time = useTimeOfDay();
+  const { getDaily, dayLabel } = useDailyMessages();
+  const nextSurprise = useSurpriseMessages();
+  const music = useMusicPlayer(time.period);
+  const reduced = useReducedMotion();
+
+  const [entered, setEntered] = useState(false);
+  const [focused, setFocused] = useState(null);
+  const [trayOpen, setTrayOpen] = useState(wideScreen);
+  const [surprise, setSurprise] = useState(null);
+  const [visited, setVisited] = useState(() => loadPref('visited', []));
+  const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    document.body.classList.toggle('is-intro', !entered);
+    document.body.classList.toggle('is-focused', !!focused);
+  }, [entered, focused]);
+
+  useEffect(() => {
+    if (!music.notice) return undefined;
+    setToast(music.notice);
+    const id = setTimeout(() => { setToast(''); music.clearNotice(); }, 6000);
+    return () => clearTimeout(id);
+  }, [music.notice]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleEnter = useCallback((withMusic) => {
+    setEntered(true);
+    engineRef.current?.enter();
+    if (withMusic) music.start(true);
+  }, [music]);
+
+  const handleFocus = useCallback((type) => {
+    setFocused(type);
+    setSurprise(null);
+    setVisited((v) => {
+      if (v.includes(type)) return v;
+      const nv = [...v, type];
+      savePref('visited', nv);
+      if (nv.length === FLOWERS.length) setToast('You’ve visited every flower in the garden. Come back tomorrow for new messages ♡');
+      return nv;
+    });
+  }, []);
+
+  const handleUnfocus = useCallback(() => {
+    setFocused(null);
+  }, []);
+
+  const back = () => engineRef.current?.unfocus();
+  const next = () => {
+    const i = FLOWERS.findIndex((f) => f.key === focused);
+    engineRef.current?.focusType(FLOWERS[(i + 1) % FLOWERS.length].key);
+  };
+  const visit = (key) => {
+    if (!wideScreen()) setTrayOpen(false);
+    engineRef.current?.focusType(key);
+  };
+  const askSurprise = () => {
+    if (!focused) return;
+    setSurprise(nextSurprise(focused));
+    engineRef.current?.bloomFocused();
+  };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && focused) engineRef.current?.unfocus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focused]);
+
+  const flower = focused ? FLOWER_BY_KEY[focused] : null;
+  const ui = entered;
+
+  return (
+    <div className="app" style={{ '--tray-h': trayOpen && !focused ? '300px' : '46px' }}>
+      <GardenCanvas engineRef={engineRef} env={time.env} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />
+
+      <Navigation timeMode={time.mode} period={time.period} onTimeChange={time.setMode} visible={ui} />
+      <DailyGreeting period={time.period} dayLabel={dayLabel} visible={ui} />
+      <MusicPlayer music={music} period={time.period} visible={ui} />
+      <HintSign visible={ui && !focused && visited.length === 0} />
+
+      <FlowerCards
+        open={trayOpen}
+        onToggle={() => setTrayOpen((o) => !o)}
+        getDaily={getDaily}
+        visited={visited}
+        onVisit={visit}
+        hidden={!ui || !!focused}
+      />
+
+      <MessageCard
+        visible={!!focused}
+        flower={flower}
+        daily={focused ? getDaily(focused) : ''}
+        dayLabel={dayLabel}
+        surprise={surprise}
+        onSurprise={askSurprise}
+        onBack={back}
+        onNext={next}
+      />
+
+      <p className={`footer-note ${ui && !focused ? 'show' : ''}`} aria-hidden="true">— A garden of positivity ♡ —</p>
+      <div className={`toast glass-pill ${toast ? 'show' : ''}`} role="status">{toast}</div>
+
+      <Welcome visible={!entered} onEnter={handleEnter} greeting={PERIOD_INFO[time.period].greeting} />
+    </div>
+  );
+}

@@ -1,0 +1,22 @@
+{
+  "name": "living-flower-garden",
+  "private": true,
+  "version": "1.0.0",
+  "description": "BLOOM — a little garden of happiness. An interactive, procedurally generated flower garden.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}

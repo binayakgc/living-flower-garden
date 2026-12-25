@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react';
+import TimeEnvironment from '../TimeEnvironment/TimeEnvironment.jsx';
+import './Navigation.css';
+
+function BloomMark() {
+  return (
+    <svg viewBox="0 0 48 48" className="brand-mark" aria-hidden="true">
+      <g transform="translate(24 21)" fill="none" stroke="currentColor" strokeWidth="1.6">
+        {[0, 72, 144, 216, 288].map((a) => (
+          <ellipse key={a} rx="5.5" ry="10" transform={`rotate(${a}) translate(0 -8)`} />
+        ))}
+        <circle r="3.2" />
+      </g>
+      <path d="M24 33 Q22 40 25 46" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+export default function Navigation({ timeMode, period, onTimeChange, visible }) {
+  const [about, setAbout] = useState(false);
+  useEffect(() => {
+    if (!about) return undefined;
+    const esc = (e) => e.key === 'Escape' && setAbout(false);
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [about]);
+
+  return (
+    <>
+      <header className={`brand ${visible ? 'show' : ''}`}>
+        <BloomMark />
+        <div>
+          <p className="brand-name">Bloom</p>
+          <p className="brand-sub">Discover. Feel. Be happy. ♡</p>
+        </div>
+      </header>
+      <nav className={`top-controls ${visible ? 'show' : ''}`} aria-label="Garden settings">
+        <TimeEnvironment mode={timeMode} period={period} onChange={onTimeChange} />
+        <button type="button" className="glass-pill icon-btn" onClick={() => setAbout(true)} aria-label="About this garden">i</button>
+      </nav>
+      {about && (
+        <div className="about-backdrop" onClick={() => setAbout(false)}>
+          <div className="about glass-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="about-close" onClick={() => setAbout(false)} aria-label="Close" autoFocus>×</button>
+            <h2 id="about-title">A little garden of happiness</h2>
+            <p className="about-quote">“Just like flowers, everyone blooms in their own time.”</p>
+            <ul>
+              <li><strong>Wander</strong> — drag, scroll or use the ← → keys.</li>
+              <li><strong>Visit a flower</strong> — click any flower, or use the Flower Collection.</li>
+              <li><strong>Daily messages</strong> — every flower has a new message each day, the same for everyone (it changes at 00:00 UTC).</li>
+              <li><strong>Little reminders</strong> — ask a flower for another reminder; these are yours alone to discover.</li>
+              <li><strong>Garden Radio ♡</strong> — original music, composed live in your browser.</li>
+              <li><strong>Time of day</strong> — the garden follows your clock, or pick morning, afternoon, evening or night.</li>
+            </ul>
+            <p className="about-small">Every flower, leaf and blade of grass is drawn with code. No accounts, no tracking — your preferences stay on this device.</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,10 @@
+.time-env { position: relative; }
+.time-btn { gap: 8px; }
+.time-auto { padding: 2px 7px; border-radius: 999px; font: 700 0.62rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255, 255, 255, 0.55); color: var(--ink-soft); }
+.time-menu { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; padding: 6px; list-style: none; min-width: 220px; z-index: 40; animation: pop 0.25s ease both; }
+.time-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 12px; text-align: left; font: 600 0.92rem/1.2 var(--sans); color: var(--ink); background: none; }
+.time-menu button:hover { background: rgba(255, 255, 255, 0.6); }
+.time-menu button.active { background: rgba(255, 255, 255, 0.85); }
+.time-menu small { display: block; font: 400 0.72rem var(--sans); color: var(--ink-soft); }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .time-label { display: none; } }

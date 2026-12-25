@@ -1,0 +1,46 @@
+.garden-stage { position: fixed; inset: 0; overflow: hidden; background: #cfe3e8; }
+.garden-canvas, .focus-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.garden-canvas { touch-action: none; cursor: grab; transition: filter 1.3s ease; }
+.garden-canvas.is-dragging { cursor: grabbing; }
+.garden-canvas.is-hovering { cursor: pointer; }
+.focus-canvas { pointer-events: none; }
+body.is-focused .garden-canvas { filter: blur(6px) saturate(0.85) brightness(0.95); }
+body.is-intro .garden-canvas { filter: blur(3px) saturate(0.9); }
+.garden-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(20, 40, 25, 0.22) 100%);
+  transition: opacity 1.3s ease; opacity: 0.6;
+}
+body.is-focused .garden-vignette { opacity: 1; }
+
+.garden-tooltip {
+  position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
+  padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  font: 600 0.8rem/1 var(--sans); letter-spacing: 0.02em; color: var(--ink);
+  background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(30, 50, 30, 0.15);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.garden-tooltip.show { opacity: 1; }
+
+/* wooden hint sign */
+.hint-sign {
+  position: fixed; left: clamp(14px, 3vw, 40px); bottom: calc(var(--tray-h, 0px) + 26px); z-index: 12;
+  pointer-events: none; transform-origin: 50% 100%;
+  opacity: 0; transform: translateY(20px) rotate(-4deg); transition: opacity 0.8s ease, transform 0.8s ease, bottom 0.6s ease;
+}
+.hint-sign.show { opacity: 1; transform: translateY(0) rotate(-4deg); animation: sign-sway 6s ease-in-out infinite; }
+@keyframes sign-sway { 0%, 100% { rotate: 0deg; } 50% { rotate: 1.5deg; } }
+.hint-board {
+  display: flex; flex-direction: column; padding: 12px 18px 12px;
+  font: 400 1.25rem/1.25 var(--script-alt); color: #fff7e8;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #a06a43, #7a4d2e);
+  border-radius: 8px 10px 9px 7px; border: 2px solid #5e3a22;
+  box-shadow: 0 10px 22px rgba(40, 25, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.hint-post { width: 12px; height: 46px; margin: -2px auto 0; background: linear-gradient(90deg, #6b4228, #8a5a37); border-radius: 0 0 3px 3px; }
+@media (max-width: 700px) { .hint-sign { display: none; } }
