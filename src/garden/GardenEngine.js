@@ -423,6 +423,16 @@ export class GardenEngine {
   render(dt) {
     const ctx = this.ctx;
     const v = this.view();
+    // While a flower is in focus and the camera has settled, the garden behind it
+    // is blurred, so it only needs redrawing on every other frame. The focused
+    // flower itself keeps animating at full rate on the focus canvas.
+    const settled = this.mode === 'focus' && !this.cam.tween && this.focusAmt > 0.98 && this.lastDanceEnv;
+    if (settled && (this.skipFrame = !this.skipFrame)) {
+      const f = this.focused;
+      if (f) dance(f, this.t, dt, wind(this.t, f.xe), this.lastDanceEnv);
+      this.renderFocus(v);
+      return;
+    }
     const { dpr } = v;
     const env = v.env;
     const t = this.t;
@@ -442,6 +452,7 @@ export class GardenEngine {
     const L = getLight();
     const sunWorldX = (L.sunX - this.cam.ax * this.vw) / v.K + this.cam.x;
     const danceEnv = { sunX: sunWorldX, motion: this.reduced ? 0.4 : 1 };
+    this.lastDanceEnv = danceEnv;
     const p = this.pointer;
     const pw = this.mode === 'garden' && p.inside && p.type === 'mouse' && !p.dragging
       ? { x: (p.x - this.cam.ax * this.vw) / v.K + this.cam.x, y: (p.y - this.cam.ay * this.vh) / v.K + this.cam.y }
