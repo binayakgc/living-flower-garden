@@ -84,3 +84,5 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff; }
 }
 .cal-field select option { color: #222; background: #fff; }
 .cal-note a { color: inherit; }
+.cal-source { margin: 2px 0 0; font: 500 0.68rem/1.35 var(--sans); opacity: 0.92; }
+.cal-auto { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; text-shadow: inherit; }

@@ -26,7 +26,7 @@ const whereText = (h, data, sub) => (h.where === '*' || sub ? '' : h.where.map((
 
 /** The country, state and second-calendar choices, under the month grid. */
 function CalendarSettings({ cal, lang }) {
-  const { prefs, index, data, update } = cal;
+  const { prefs, index, data, update, reset } = cal;
   const countries = useMemo(() => (index?.countries || [])
     .map((c) => [c, countryName(c, lang)]).sort((a, b) => a[1].localeCompare(b[1], lang)), [index, lang]);
   const subs = Object.entries(data?.sub || {});
@@ -55,6 +55,15 @@ function CalendarSettings({ cal, lang }) {
           {alts.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
         </select>
       </label>
+      <p className="cal-source">
+        {prefs.source === 'chosen' ? (
+          <>Your choice, kept on this device. <button type="button" className="cal-auto" onClick={reset}>Choose automatically</button></>
+        ) : prefs.source === 'area' ? (
+          '📍 Region picked from your area (rounded to about 10 km, worked out on this device).'
+        ) : (
+          <>Picked from your device's time zone. For your exact state, turn on “Use my area” in the weather.</>
+        )}
+      </p>
     </div>
   );
 }
@@ -195,7 +204,7 @@ export default function Calendar({ weather, cal, onClose }) {
       {cal && <CalendarSettings cal={cal} lang={lang} />}
       <div className="cal-foot">
         {!isThisMonth && <button type="button" className="cal-today" onClick={() => { setView(new Date(today.getFullYear(), today.getMonth(), 1)); setPicked(iso(today)); }}>Back to today</button>}
-        <span className="cal-note">Holiday dates: the open-source <a href="https://github.com/vacanza/holidays" target="_blank" rel="noopener noreferrer">holidays</a> project. Lunar dates can differ by a day locally.</span>
+        <span className="cal-note">Holiday dates: the open-source <a href="https://github.com/vacanza/holidays" target="_blank" rel="noopener noreferrer">holidays</a> project; places for “Use my area” from <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">GeoNames</a>. Lunar dates can differ by a day locally.</span>
         {weather?.days?.length > 0 && <span className="cal-note">The coming week shows the forecast{weather.place ? ` for ${weather.usingMyArea ? 'your area' : `the ${weather.place.name} area`}` : ''}.</span>}
       </div>
     </div>

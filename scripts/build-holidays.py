@@ -47,7 +47,13 @@ def build(code):
     local_lang = base.default_language
     use_local = lang and local_lang and not local_lang.startswith("en")
     subs = [s for s in (base.subdivisions or ()) if s not in getattr(base, "_deprecated_subdivisions", ())]
-    aliases = {v: k for k, v in (getattr(base, "subdivisions_aliases", {}) or {}).items()}
+    aliases = {}
+    for name, sub in (getattr(base, "subdivisions_aliases", {}) or {}).items():
+        # the fullest plain name, e.g. "Auckland" rather than "AU"
+        rank = (len(name) > 3, name.isascii(), len(name))
+        best = aliases.get(sub)
+        if best is None or rank > (len(best) > 3, best.isascii(), len(best)):
+            aliases[sub] = name
     cats = list(base.supported_categories or ("public",))
     cats = [c for c in cats if c not in ("workday", "school")]  # working Saturdays and school terms are not events
     entries = {}

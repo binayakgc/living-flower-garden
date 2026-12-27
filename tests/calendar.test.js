@@ -54,3 +54,22 @@ describe('other calendars and New Years', () => {
     expect(greeting('rosh', new Date(2027, 9, 2), 'IL').fireworks).toBe(false);
   });
 });
+
+import { nearestSub } from '../src/calendar/regions.js';
+const regions = (cc) => JSON.parse(readFileSync(new URL(`../public/regions/${cc}.json`, import.meta.url), 'utf8'));
+
+describe('state from a rounded location', () => {
+  it('finds the Australian state', () => {
+    const au = regions('AU');
+    expect(nearestSub(au, -33.4, 151.3)).toBe('NSW'); // Central Coast
+    expect(nearestSub(au, -37.8, 145.0)).toBe('VIC'); // Melbourne
+    expect(nearestSub(au, -27.5, 153.0)).toBe('QLD'); // Brisbane
+    expect(nearestSub(au, -31.9, 115.9)).toBe('WA'); // Perth
+  });
+  it('finds US states and stays quiet far from anywhere', () => {
+    const us = regions('US');
+    expect(nearestSub(us, 34.1, -118.2)).toBe('CA');
+    expect(nearestSub(us, 45.5, -122.7)).toBe('OR');
+    expect(nearestSub(us, 0, -150)).toBe('');
+  });
+});

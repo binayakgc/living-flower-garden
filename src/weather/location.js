@@ -53,6 +53,7 @@ export function askForMyArea() {
       (pos) => {
         const area = { lat: round10km(pos.coords.latitude), lon: round10km(pos.coords.longitude), name: 'Your area', approx: false };
         savePref('myArea', area);
+        window.dispatchEvent(new Event('garden:myarea'));
         resolve(area);
       },
       (err) => reject(new Error(err.code === 1 ? 'Location permission was not given' : 'Your area could not be found')),
@@ -62,4 +63,4 @@ export function askForMyArea() {
 }
 
 export const savedArea = () => loadPref('myArea', null);
-export const forgetMyArea = () => savePref('myArea', null);
+export const forgetMyArea = () => { savePref('myArea', null); window.dispatchEvent(new Event('garden:myarea')); };
