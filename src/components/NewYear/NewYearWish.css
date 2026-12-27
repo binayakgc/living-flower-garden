@@ -38,3 +38,6 @@
   .ny-title { animation: none; }
   .ny-wish { transition: opacity 0.4s ease; }
 }
+
+.ny-local { margin: 2px 0 0; font: 600 1.05rem/1.35 var(--sans); opacity: 0.95; }
+.ny-wish .ny-small { padding: 0 34px; }

@@ -15,6 +15,7 @@ import { useWeather } from './hooks/useWeather.js';
 import ReminderCard from './components/Weather/ReminderCard.jsx';
 import NewYearWish from './components/NewYear/NewYearWish.jsx';
 import { useNewYear } from './hooks/useNewYear.js';
+import { useCalendarPrefs } from './hooks/useCalendarPrefs.js';
 import { useDailyMessages, useSurpriseMessages } from './hooks/useDailyMessages.js';
 import { useMusicPlayer } from './hooks/useMusicPlayer.js';
 import { useReducedMotion } from './hooks/useReducedMotion.js';
@@ -37,7 +38,8 @@ export default function App() {
 
   const [entered, setEntered] = useState(false);
   const [focused, setFocused] = useState(null);
-  const newYear = useNewYear(entered);
+  const cal = useCalendarPrefs();
+  const newYear = useNewYear(entered, cal.prefs);
   const [trayOpen, setTrayOpen] = useState(wideScreen);
   const [surprise, setSurprise] = useState(null);
   const [visited, setVisited] = useState(() => loadPref('visited', []));
@@ -140,10 +142,10 @@ export default function App() {
     <div className="app" style={{ '--tray-h': trayOpen && !focused ? '402px' : '128px' }}>
       {CLASSIC
         ? <GardenCanvas engineRef={engineRef} env={time.env} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />
-        : <PhotoGarden engineRef={engineRef} period={time.period} hour={time.targetHour} cycle={time.mode === 'cycle'} onPeriod={time.setScenePeriod} weather={weather.scene} sun={weather.sun} tint={weather.seasonInfo?.tint} fireworks={newYear.show} sound={{ on: music.prefs.enabled !== false && !music.prefs.muted, volume: music.prefs.volume }} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />}
+        : <PhotoGarden engineRef={engineRef} period={time.period} hour={time.targetHour} cycle={time.mode === 'cycle'} onPeriod={time.setScenePeriod} weather={weather.scene} sun={weather.sun} tint={weather.seasonInfo?.tint} fireworks={newYear.show?.fireworks === false ? null : newYear.show} sound={{ on: music.prefs.enabled !== false && !music.prefs.muted, volume: music.prefs.volume }} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />}
 
       <Navigation timeMode={time.mode} period={time.period} onTimeChange={time.setMode} visible={ui} />
-      <DailyGreeting period={time.period} dayLabel={dayLabel} visible={ui} weather={weather} newYear={newYear.isNewYearsDay} />
+      <DailyGreeting period={time.period} dayLabel={dayLabel} visible={ui} weather={weather} newYear={newYear.greetingTitle} cal={cal} />
       <ReminderCard reminders={weather.reminders} visible={ui && !newYear.show} />
       <NewYearWish show={newYear.show} countdown={newYear.countdown} onClose={newYear.dismiss} />
       <MusicPlayer music={music} period={time.period} visible={ui} />

@@ -49,3 +49,38 @@
 
 @media (max-width: 520px) { .cal-day { height: 40px; } .cal-title { font-size: 1.4rem; } }
 @media (prefers-reduced-motion: reduce) { .calendar { animation: none; } }
+
+/* days are buttons now: tap one to see its holidays */
+button.cal-day { width: 100%; position: relative; border: 0; background: transparent; color: inherit; text-shadow: inherit; cursor: pointer; padding: 0; }
+button.cal-day:hover { background: rgba(255, 255, 255, 0.16); }
+button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff; }
+.cal-day.holiday .cal-num { color: #ffd3e2; }
+.cal-day.picked:not(.today) { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7); }
+.cal-alt { position: absolute; top: 3px; right: 4px; font: 700 0.56rem/1 var(--sans); opacity: 0.85; }
+.cal-alt.first { color: #ffe7a6; opacity: 1; }
+.cal-dot { position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); }
+.cal-dot.major { background: #ff8fb4; box-shadow: 0 0 6px rgba(255, 143, 180, 0.9); }
+
+.cal-detail, .cal-month { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+.cal-detail h3, .cal-month h3 { margin: 0 0 6px; font: 700 0.82rem/1.3 var(--sans); }
+.cal-detail h3 small { display: block; font: 600 0.72rem/1.3 var(--sans); opacity: 0.9; }
+.cal-month h3 { font: 600 1.15rem/1.1 var(--hand); }
+.cal-events { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cal-events li { font: 600 0.76rem/1.3 var(--sans); }
+.cal-events li.major .ev-name { color: #ffe0ea; }
+.ev-row { display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; width: 100%; padding: 4px 6px; border: 0; border-radius: 10px; background: transparent; color: inherit; text-align: left; font: inherit; text-shadow: inherit; cursor: pointer; }
+.ev-row:hover, .ev-row:focus-visible { background: rgba(255, 255, 255, 0.16); outline: none; }
+.ev-date { grid-row: span 2; font-weight: 700; opacity: 0.95; }
+.ev-name { display: block; font-weight: 700; }
+.ev-local { font-weight: 500; opacity: 0.9; }
+.ev-meta { display: block; font: 500 0.68rem/1.3 var(--sans); opacity: 0.88; }
+.cal-none { margin: 0; font: 500 0.74rem/1.35 var(--sans); opacity: 0.92; }
+
+.cal-settings { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+.cal-field { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; font: 700 0.72rem/1.2 var(--sans); }
+.cal-field select {
+  min-width: 0; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.6); background: rgba(40, 24, 48, 0.35);
+  color: #fff; font: 600 0.78rem/1.2 var(--sans);
+}
+.cal-field select option { color: #222; background: #fff; }
+.cal-note a { color: inherit; }

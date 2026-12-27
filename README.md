@@ -25,6 +25,9 @@ The garden and the flower pictures are photorealistic images made with AI image 
 | **Live local weather** | The garden shows the visitor's real weather: sunny, cloudy, rain, thunderstorm (with lightning), snow, fog and wind, with the real temperature, the real sunrise and sunset times, and the season (flipped for the southern hemisphere). A weather label in the greeting card opens a menu with today's details, reminders, and a choice to preview any weather in the garden. Data from [Open-Meteo](https://open-meteo.com/), which is free and needs no key. |
 | **Weather reminders** | "A little reminder ♡" card: sunscreen when the UV will be 3 or higher (the SunSmart level), an umbrella when rain is coming, and gentle notes for storms, heat, cold, strong wind and fog. Late in the evening it looks ahead to tomorrow. "Got it ♡" puts it away for the day. |
 | **Calendar** | Click the date in the greeting card for a see-through calendar, with the coming week's forecast on its days. Close it with × or Escape. |
+| **Holidays for every country** | The calendar shows public holidays, bank holidays and other official days for about 200 countries, down to the state or region (for example Labour Day, the King's Birthday and Melbourne Cup in Australia, or Dashain and Tihar in Nepal). The country and state are first guessed from the device's time zone and language, can be changed in the calendar, and are remembered on this device only. Tap a day for its details; *This month* lists everything coming up. |
+| **A second calendar** | *Also show* adds another calendar's dates to each day: Nepali (Bikram Sambat), Chinese lunar, Islamic (Hijri), Hebrew, Persian, Indian national, Ethiopian, Buddhist or Japanese. |
+| **New Years around the world** | On the first day of a New Year celebrated in the visitor's country or second calendar (Nepali New Year, Lunar New Year, Nowruz, Songkran, Sinhala and Tamil New Year, Losar, Rosh Hashanah, Enkutatash and others), the garden greets them in that tradition, with fireworks for the festive ones. Preview with `?newyear=nepali`, `?newyear=lunar`, `?newyear=nowruz`, `?newyear=songkran` and so on. |
 | **New Year fireworks** | In each visitor's own time zone: on New Year's Eve the last ten seconds are counted down over the garden, and at midnight a minute-long fireworks show with a grand finale begins for everyone on the page. All through 1 January, entering the garden brings a "Happy New Year" wish and a fireworks display, and the greeting says *Happy New Year!*. Night falls for the show, each burst lights the garden in its colour, and the bangs are made live in the browser (they follow the music's mute). With *reduce motion* a calm, still picture replaces the flashing. Preview any day with `?newyear` (1 January) or `?newyear=midnight` (a countdown a few seconds after entering). |
 | **Accessible & responsive** | Desktop, tablet and phone layouts. Touch-friendly, keyboard support (← → to wander, Esc to go back), reduced-motion support, readable contrast. |
 | **Private** | No accounts and no tracking. Preferences (volume, shuffle, time mode, visited flowers, surprise progress) stay in `localStorage` on the visitor's device. |
@@ -61,6 +64,7 @@ src/
     photo/ambient.js         – petals, light motes, fireflies, sparkles
     photo/sky.js             – the sky clock: sun and moon paths, daylight, wind, time transitions
     photo/fireworks.js       – New Year fireworks: rockets, bursts, glow and synthesised bangs
+  calendar/                  – holidays.js (country files), altCalendars.js (second calendars), worldNewYears.js
     photo/sceneGL.js         – WebGL shader that brings the photograph to life (wind, sky, light)
   weather/                   – location (time zone or rounded area), forecast, conditions, seasons, reminders
     GardenEngine.js          – render loop, camera, input, picking, focus view
@@ -134,6 +138,17 @@ Append lines to the flower's array in `src/data/dailyMessages.js` (shared daily)
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which installs, tests, builds and deploys `dist/` to **GitHub Pages**. In the repository, open **Settings → Pages → Build and deployment → Source: GitHub Actions** once to enable it.
 
+## Holiday data
+
+`public/holidays/<COUNTRY>.json` (one small file per country, 2025–2035) is built from the open-source [holidays](https://github.com/vacanza/holidays) package. To add years or pick up corrections:
+
+```bash
+python -m pip install holidays tzdata
+python scripts/build-holidays.py
+```
+
+Only the file for the country being viewed is downloaded, from this site itself.
+
 ## Maintaining the project
 
 - Run `npm test` before pushing. CI runs the same tests and blocks deployment if they fail.
@@ -143,4 +158,4 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which installs, tests,
 
 ## Credits & licence
 
-All code, flower drawings, music and messages are original to this project. The garden photographs (`public/images/garden-*.webp`) and flower photographs (`public/images/flowers/`) were generated with AI image generation (via Figma) for this project; they do not show real places. Fonts: Great Vibes, Dancing Script, Cormorant Garamond and Nunito Sans (SIL Open Font License, via Google Fonts). Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+All code, flower drawings, music and messages are original to this project. The garden photographs (`public/images/garden-*.webp`) and flower photographs (`public/images/flowers/`) were generated with AI image generation (via Figma) for this project; they do not show real places. Fonts: Great Vibes, Dancing Script, Cormorant Garamond and Nunito Sans (SIL Open Font License, via Google Fonts). Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Holiday data from [holidays](https://github.com/vacanza/holidays) (MIT). Nepali dates via [bikram-sambat](https://github.com/medic/bikram-sambat) (Apache-2.0).

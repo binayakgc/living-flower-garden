@@ -38,13 +38,14 @@ export default function NewYearWish({ show, countdown, onClose }) {
         </div>
       )}
       {show && (
-        <div className={`ny-wish ${open ? 'show' : ''}`} role="dialog" aria-label={`Happy New Year ${show.year}`} aria-hidden={!open}>
+        <div className={`ny-wish ${open ? 'show' : ''}`} role="dialog" aria-label={`${show.title || 'Happy New Year'} ${show.year || ''}`} aria-hidden={!open}>
           <button ref={closeRef} type="button" className="cal-close ny-close" onClick={() => { setOpen(false); onClose?.(); }} aria-label="Close New Year wish" tabIndex={open ? 0 : -1}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
-          <p className="ny-small">✨ {show.kind === 'midnight' ? 'It’s midnight!' : 'Welcome to a brand new year'} ✨</p>
-          <h2 className="ny-title">Happy New Year</h2>
-          <p className="ny-year">{show.year}</p>
+          <p className="ny-small">✨ {show.kind === 'midnight' ? 'It’s midnight!' : show.small || 'Welcome to a brand new year'} ✨</p>
+          <h2 className="ny-title">{show.title || 'Happy New Year'}</h2>
+          {show.local && <p className="ny-local" lang="">{show.local}</p>}
+          {show.year && <p className="ny-year">{show.year}</p>}
           <p className="ny-text">{wish.current} ♡</p>
         </div>
       )}

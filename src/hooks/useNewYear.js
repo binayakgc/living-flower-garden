@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { todaysNewYear, nextNewYear, NEW_YEARS } from '../calendar/worldNewYears.js';
 
 /** True on 1 January (the visitor's own local date). */
 export const isNewYearsDay = (d) => d.getMonth() === 0 && d.getDate() === 1;
@@ -20,8 +21,12 @@ export function secondsToNewYear(d) {
  *  - on 1 January, a 'welcome' show and wish as soon as they enter the garden.
  * For trying it out at any time: ?newyear (the 1 January welcome) or
  * ?newyear=midnight (a countdown that starts a few seconds after entering).
+ *
+ * Other New Years (Nepali, Lunar, Nowruz, Songkran…) greet visitors whose chosen
+ * country or second calendar celebrates them. Preview one with ?newyear=nepali,
+ * ?newyear=lunar, ?newyear=nowruz and so on.
  */
-export function useNewYear(entered) {
+export function useNewYear(entered, calPrefs) {
   const [show, setShow] = useState(null); // { kind, id, year }
   const [countdown, setCountdown] = useState(null); // 10 … 1
   const previewRef = useRef(null);
@@ -38,8 +43,27 @@ export function useNewYear(entered) {
     if (isNewYearsDay(new Date()) || preview === 'welcome' || preview === '1') {
       welcomed.current = true;
       setTimeout(() => setShow({ kind: 'welcome', id: Date.now(), year: comingYear(new Date()) }), 1600);
+    } else if (NEW_YEARS[preview]) {
+      welcomed.current = true;
+      const t0 = Date.now();
+      nextNewYear(preview).then((g) => setTimeout(() => setShow({ kind: 'welcome', id: Date.now(), ...g }), Math.max(0, 1600 - (Date.now() - t0))));
     }
   }, [entered]);
+
+  // a New Year of the visitor's own country or second calendar
+  const [worldNY, setWorldNY] = useState(null);
+  useEffect(() => {
+    if (!calPrefs?.country && !calPrefs?.alt) return undefined;
+    let alive = true;
+    todaysNewYear(calPrefs).then((g) => alive && setWorldNY(g));
+    return () => { alive = false; };
+  }, [calPrefs?.country, calPrefs?.sub, calPrefs?.alt]);
+  useEffect(() => {
+    if (!entered || welcomed.current || !worldNY || previewRef.current) return;
+    welcomed.current = true;
+    const id = setTimeout(() => setShow({ kind: 'welcome', id: Date.now(), ...worldNY }), 1600);
+    return () => clearTimeout(id);
+  }, [entered, worldNY]);
 
   // New Year's Eve: watch the clock to midnight
   useEffect(() => {
@@ -73,5 +97,6 @@ export function useNewYear(entered) {
     return () => clearInterval(id);
   }, [entered]);
 
-  return { show, countdown, isNewYearsDay: isNewYearsDay(new Date()), dismiss: () => setShow(null) };
+  const greetingTitle = isNewYearsDay(new Date()) ? 'Happy New Year!' : worldNY ? `${worldNY.title}!` : '';
+  return { show, countdown, isNewYearsDay: isNewYearsDay(new Date()), greetingTitle, dismiss: () => setShow(null) };
 }
