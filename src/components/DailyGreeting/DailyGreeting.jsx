@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PERIOD_INFO } from '../../data/environments.js';
+import { dailyGreeting, msUntilLocalMidnight } from '../../data/greetings.js';
 import { formatTemp } from '../../weather/conditions.js';
 import Calendar from '../Calendar/Calendar.jsx';
 import WeatherMenu from '../Weather/WeatherMenu.jsx';
@@ -31,6 +32,16 @@ const Laurel = ({ flip }) => (
   </svg>
 );
 
+/** Today's greeting line, refreshed at the visitor's midnight. */
+function useDailyGreeting() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setTimeout(() => setNow(new Date()), msUntilLocalMidnight(now) + 500);
+    return () => clearTimeout(id);
+  }, [now]);
+  return dailyGreeting(now);
+}
+
 const todayLabel = () => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
@@ -53,6 +64,7 @@ export default function DailyGreeting({ period, dayLabel, visible, weather, newY
   }, [open]);
 
   const info = PERIOD_INFO[period];
+  const wish = useDailyGreeting();
   const w = weather;
   const where = w?.place ? (w.usingMyArea ? 'your area' : `${w.place.name} area`) : '';
   const hasWeather = w && (w.live || w.mode !== 'live');
@@ -65,7 +77,7 @@ export default function DailyGreeting({ period, dayLabel, visible, weather, newY
         <Laurel />
         <div className="greeting-body">
           <p className="greeting-hello" role="status">{newYear ? <span aria-hidden="true">🎆</span> : <Icon period={period} />} {newYear || info.hello}</p>
-          <p className="greeting-wish">{info.wish}</p>
+          <p className="greeting-wish">{wish} ♡</p>
           <div className="greeting-info">
             <button
               type="button" className={`greet-chip weather-chip ${open === 'weather' ? 'on' : ''}`}
