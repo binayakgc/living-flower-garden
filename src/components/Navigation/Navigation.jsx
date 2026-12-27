@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import TimeEnvironment from '../TimeEnvironment/TimeEnvironment.jsx';
+import { loadPref, savePref } from '../../utils/storage.js';
 import './Navigation.css';
 
 function BloomMark() {
@@ -16,8 +17,16 @@ function BloomMark() {
   );
 }
 
+/** Easy reading: bigger, plainer, higher-contrast text. On by default when the system asks for more contrast. */
+function useEasyRead() {
+  const [on, setOn] = useState(() => loadPref('easyRead', null) ?? !!window.matchMedia?.('(prefers-contrast: more)').matches);
+  useEffect(() => { document.documentElement.classList.toggle('easy-read', on); }, [on]);
+  return [on, () => setOn((v) => { savePref('easyRead', !v); return !v; })];
+}
+
 export default function Navigation({ timeMode, period, onTimeChange, visible }) {
   const [about, setAbout] = useState(false);
+  const [easy, toggleEasy] = useEasyRead();
   useEffect(() => {
     if (!about) return undefined;
     const esc = (e) => e.key === 'Escape' && setAbout(false);
@@ -36,6 +45,8 @@ export default function Navigation({ timeMode, period, onTimeChange, visible }) 
       </header>
       <nav className={`top-controls ${visible ? 'show' : ''}`} aria-label="Garden settings">
         <TimeEnvironment mode={timeMode} period={period} onChange={onTimeChange} />
+        <button type="button" className="glass-pill icon-btn read-btn" onClick={toggleEasy} aria-pressed={easy}
+          aria-label="Easy reading: bigger, clearer text" title={easy ? 'Easy reading is on' : 'Easy reading: bigger, clearer text'}>Aa</button>
         <button type="button" className="glass-pill icon-btn info-btn" onClick={() => setAbout(true)} aria-label="About this garden">i</button>
       </nav>
       {about && (

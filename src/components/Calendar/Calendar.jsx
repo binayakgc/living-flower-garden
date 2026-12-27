@@ -116,6 +116,7 @@ export default function Calendar({ weather, cal, onClose }) {
       <button ref={closeRef} type="button" className="cal-close" onClick={onClose} aria-label="Close calendar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
+      <div className="cal-main">
       <div className="cal-head">
         <button type="button" className="cal-nav" onClick={() => step(-1)} aria-label="Previous month">‹</button>
         <h2 className="cal-title" aria-live="polite">{title}</h2>
@@ -163,6 +164,8 @@ export default function Calendar({ weather, cal, onClose }) {
           ))}
         </tbody>
       </table>
+      </div>
+      <div className="cal-side">
       <section className="cal-detail" aria-live="polite">
         <h3>
           {pickedDate.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
@@ -206,6 +209,7 @@ export default function Calendar({ weather, cal, onClose }) {
         {!isThisMonth && <button type="button" className="cal-today" onClick={() => { setView(new Date(today.getFullYear(), today.getMonth(), 1)); setPicked(iso(today)); }}>Back to today</button>}
         <span className="cal-note">Holiday dates: the open-source <a href="https://github.com/vacanza/holidays" target="_blank" rel="noopener noreferrer">holidays</a> project; places for “Use my area” from <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">GeoNames</a>. Lunar dates can differ by a day locally.</span>
         {weather?.days?.length > 0 && <span className="cal-note">The coming week shows the forecast{weather.place ? ` for ${weather.usingMyArea ? 'your area' : `the ${weather.place.name} area`}` : ''}.</span>}
+      </div>
       </div>
     </div>
   );

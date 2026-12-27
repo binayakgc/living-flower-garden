@@ -86,3 +86,13 @@ button.cal-day:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff; }
 .cal-note a { color: inherit; }
 .cal-source { margin: 2px 0 0; font: 500 0.68rem/1.35 var(--sans); opacity: 0.92; }
 .cal-auto { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; text-shadow: inherit; }
+
+/* computers: wide rather than tall, the month on the left, its holidays and settings on the right */
+@media (min-width: 900px) {
+  .calendar { width: min(800px, calc(100vw - 48px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; align-items: start; }
+  .cal-main { grid-column: 1; }
+  .cal-side { grid-column: 2; padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, 0.3); margin-top: 44px; }
+  .cal-side > :first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .cal-month .cal-events { max-height: 210px; overflow-y: auto; }
+  .cal-foot { justify-content: flex-start; text-align: left; }
+}

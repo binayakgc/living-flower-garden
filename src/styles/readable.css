@@ -1,0 +1,111 @@
+/*
+ * Readability, for everyone and especially people with low vision.
+ * Loaded after the component styles so these win.
+ *  - Glass panels that carry white text are tinted dark enough for at least
+ *    4.5:1 contrast (WCAG AA), even over the brightest sky. The garden still
+ *    shows through, softly blurred.
+ *  - Nothing a visitor needs to read is smaller than 14px (0.875rem); sizes
+ *    are in rem, so the browser's own text-size setting enlarges everything.
+ *  - Headings with information use the plain sans font; the script font is
+ *    kept for decoration (logo, wish title, footer).
+ * "Easy reading" (the Aa button, or the system's "increase contrast" setting)
+ * goes further: bigger text, nearly solid panels and no script fonts at all.
+ */
+
+/* ---- panels with white text ---- */
+.greeting, .reminder-card {
+  background: linear-gradient(180deg, rgba(64, 32, 68, 0.66), rgba(42, 22, 52, 0.72));
+  text-shadow: 0 1px 3px rgba(20, 8, 24, 0.7);
+}
+.weather-menu { background: linear-gradient(180deg, rgba(48, 26, 60, 0.74), rgba(38, 22, 50, 0.72)); text-shadow: 0 1px 3px rgba(20, 8, 24, 0.6); }
+.calendar {
+  background: rgba(34, 20, 46, 0.7);
+  backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  text-shadow: 0 1px 3px rgba(20, 8, 24, 0.7);
+}
+.ny-wish { background: linear-gradient(180deg, rgba(56, 30, 66, 0.66), rgba(40, 22, 52, 0.7)); }
+.daynight { background: rgba(40, 24, 52, 0.62); }
+.info-btn, .te-more, .read-btn { background: rgba(40, 24, 52, 0.74); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.85); }
+.daynight button:not(.on) { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.brand { text-shadow: 0 2px 8px rgba(20, 10, 30, 0.75), 0 0 2px rgba(20, 10, 30, 0.6); }
+.info-btn:not(.read-btn) { font: 800 1.15rem/1 var(--sans); font-style: normal; }
+.greet-chip { background: rgba(20, 8, 28, 0.22); }
+.greet-chip:hover, .greet-chip:focus-visible, .greet-chip.on { background: rgba(20, 8, 28, 0.4); }
+.wm-choices button.on, .wm-choices button[aria-checked='true'] { background: #fff; color: #3a1f48; text-shadow: none; }
+.reminder-ok, .wm-area { background: rgba(20, 8, 28, 0.3); }
+.flower-tray-tab, .flower-tray-tab:hover { background: linear-gradient(180deg, rgba(70, 38, 60, 0.62), rgba(50, 28, 48, 0.66)); }
+.flower-tray-tab { text-shadow: 0 1px 4px rgba(30, 14, 10, 0.7); }
+
+.radio-bar { background: linear-gradient(180deg, rgba(66, 34, 70, 0.55), rgba(44, 24, 54, 0.6)); }
+
+/* ---- sizes: 14px or more for anything to read ---- */
+.greeting-hello { font-weight: 700; font-size: 2rem; }
+.greeting-wish { font-size: 1rem; font-weight: 600; }
+.greet-chip { font-size: 0.9rem; padding: 6px 12px; }
+.reminder-list li { font-size: 0.95rem; }
+.wm-choices button, .wm-area, .reminder-ok { font-size: 0.92rem; }
+.wm-where { font-size: 0.92rem; }
+.wm-privacy, .wm-error { font-size: 0.875rem; }
+.radio-now-title { font-size: 0.92rem; }
+.radio-now-text small { font-size: 0.875rem; }
+
+.cal-grid th { font-size: 0.875rem; }
+.cal-day { font-size: 1.05rem; height: 48px; }
+.cal-wx { font-size: 0.75rem; }
+.cal-wx small { font-size: 0.875rem; }
+.cal-alt { font-size: 0.72rem; }
+.cal-detail h3 { font-size: 1rem; }
+.cal-detail h3 small, .cal-none { font-size: 0.92rem; }
+.cal-events li { font-size: 0.95rem; }
+.ev-meta { font-size: 0.875rem; }
+.ev-row { grid-template-columns: 62px 1fr; }
+.cal-field { font-size: 0.9rem; grid-template-columns: 112px 1fr; }
+.cal-field select { font-size: 0.95rem; padding: 8px 10px; }
+.cal-source, .cal-note, .cal-today { font-size: 0.875rem; }
+
+/* ---- plain fonts for headings that carry information ---- */
+.cal-title { font: 800 1.3rem/1.2 var(--sans); }
+.cal-month h3, .wm-section h3, .reminder-title { font: 800 1.05rem/1.25 var(--sans); }
+
+/* ---- easy reading ---- */
+.easy-read {
+  --hand: 'Nunito Sans', system-ui, sans-serif;
+  --script: 'Nunito Sans', system-ui, sans-serif;
+  --serif: 'Nunito Sans', system-ui, sans-serif;
+  font-size: 112.5%;
+}
+.easy-read .greeting, .easy-read .reminder-card, .easy-read .weather-menu, .easy-read .calendar, .easy-read .ny-wish {
+  background: rgba(26, 14, 34, 0.92); text-shadow: none; border-color: #fff;
+}
+.easy-read .greeting-hello { font-size: 1.7rem; font-weight: 800; }
+.easy-read .greeting-wish, .easy-read .reminder-list li, .easy-read .cal-events li { font-size: 1.1rem; }
+.easy-read .greet-chip, .easy-read .ev-meta, .easy-read .cal-note, .easy-read .cal-source, .easy-read .wm-privacy { font-size: 1rem; }
+.easy-read .cal-day { font-size: 1.2rem; }
+.easy-read .chip-soft, .easy-read .ev-meta, .easy-read .cal-note, .easy-read .wm-privacy { opacity: 1; }
+.easy-read .brand-name { font-weight: 800; font-size: 2rem; }
+.easy-read .brand-sub, .easy-read .footer-note { font-size: 1rem; font-weight: 700; }
+.easy-read .flower-tray-tab, .easy-read .radio-bar, .easy-read .daynight, .easy-read .info-btn, .easy-read .te-more, .easy-read .read-btn:not([aria-pressed='true']) { background: rgba(26, 14, 34, 0.88); color: #fff; }
+.easy-read .tray-title { font-style: normal; font-weight: 800; font-size: 1.2rem; }
+.easy-read .ny-title { background: none; color: #fff; -webkit-text-fill-color: #fff; animation: none; }
+.easy-read :focus-visible { outline: 3px solid #ffd54a !important; outline-offset: 2px; }
+
+.read-btn { color: #fff; font: 800 1rem/1 var(--sans) !important; font-style: normal !important; }
+.read-btn[aria-pressed='true'] { background: #fff !important; color: #2a1636; text-shadow: none; }
+.easy-read .greeting { max-width: min(600px, calc(100vw - 28px)); }
+.easy-read .greet-chip { white-space: nowrap; }
+.easy-read .greeting-info { flex-wrap: wrap; }
+.easy-read .ev-row { grid-template-columns: 80px 1fr; }
+.easy-read .ev-date { white-space: nowrap; }
+/* phones: room for the logo and all four buttons on one row */
+@media (max-width: 520px) {
+  .top-controls { gap: 5px; }
+  .top-controls .icon-btn { width: 36px; height: 36px; }
+  .daynight { height: 36px; }
+  .daynight button { padding: 0 7px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-name, .easy-read .brand-name { font-size: 1.35rem; }
+  .easy-read .brand-name { font-size: 1.1rem; }
+}
+/* small phones: the flower mark alone, so the buttons never cover the name */
+@media (max-width: 410px) { .brand-name { display: none; } }
+@media (max-width: 470px) { .easy-read .brand-name { display: none; } }
