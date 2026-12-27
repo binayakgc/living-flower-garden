@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { describe, formatTemp } from '../../weather/conditions.js';
+import { useFitToScreen } from '../Weather/WeatherMenu.jsx';
 import './Calendar.css';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -29,6 +30,8 @@ export default function Calendar({ weather, onClose }) {
   const closeRef = useRef(null);
   const start = useMemo(weekStart, []);
 
+  const boxRef = useRef(null);
+  useFitToScreen(boxRef);
   useEffect(() => {
     const opener = document.activeElement;
     closeRef.current?.focus();
@@ -50,7 +53,7 @@ export default function Calendar({ weather, onClose }) {
   const step = (n) => setView(new Date(y, m + n, 1));
 
   return (
-    <div className="calendar" role="dialog" aria-label={`Calendar, ${title}`}>
+    <div ref={boxRef} className="calendar" role="dialog" aria-label={`Calendar, ${title}`}>
       <button ref={closeRef} type="button" className="cal-close" onClick={onClose} aria-label="Close calendar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>

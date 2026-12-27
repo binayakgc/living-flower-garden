@@ -1,5 +1,5 @@
 /* A see-through calendar: the garden stays visible behind it, the text keeps a soft shadow to stay readable */
-.calendar {
+.calendar { overflow-y: auto;
   position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 2;
   width: min(360px, calc(100vw - 24px)); padding: 16px 16px 14px; border-radius: 24px; color: #fff;
   background: rgba(40, 24, 48, 0.12);

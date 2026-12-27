@@ -31,6 +31,8 @@
 .wm-privacy { margin: 8px 0 0; font: 500 0.72rem/1.45 var(--sans); opacity: 0.9; }
 .wm-privacy a { color: #fff; }
 .wm-error { margin: 8px 0 0; font: 600 0.78rem/1.4 var(--sans); color: #ffe1e8; }
+.wm-error p { margin: 0; }
+.wm-error .wm-fix { margin-top: 6px; font-weight: 500; color: #fff; opacity: 0.95; }
 
 .reminder-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .reminder-list li { font: 600 0.86rem/1.45 var(--sans); }
@@ -56,4 +58,5 @@ body.is-focused .reminder-card, body.is-popover .reminder-card { opacity: 0; tra
   .reminder-card { top: auto; bottom: calc(var(--tray-h, 128px) + 84px); right: 12px; left: 12px; width: auto; max-width: 420px; margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .weather-menu { animation: none; } .reminder-card { transition: opacity 0.3s ease; transform: none; } }
-@media (max-width: 899px) { .weather-menu { max-height: calc(100dvh - 340px); } }
+/* While the weather or calendar is open, the music bar and flower collection step aside so nothing covers it. */
+body.is-popover .radio, body.is-popover .flower-tray, body.is-popover .hint-sign { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s ease; }
