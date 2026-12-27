@@ -2,15 +2,15 @@
 
 > *“Just like flowers, everyone blooms in their own time. Sometimes all we need is a little sunshine, a little kindness and a gentle reminder that we are doing just fine.”*
 
-Flower Garden (the project began as *BLOOM*) is an immersive, interactive digital flower garden. Visitors arrive in a sunset meadow framed by a cherry blossom tree, with butterflies and petals drifting by. Every flower in the picture can be clicked, and each one has a gentle message to share — a new one every day.
+Flower Garden (the project began as *BLOOM*) is an immersive, interactive digital flower garden. Visitors arrive in a sunset meadow framed by a cherry blossom tree, with petals drifting on the wind. Every flower in the picture can be clicked, and each one has a gentle message to share — a new one every day.
 
-The garden and the flower pictures are photorealistic images made with AI image generation for this project (see *Credits*). The butterflies, petals, fireflies, sparkles and Garden Radio's music are made live in the browser. The original illustrated garden, where every petal and blade of grass is drawn with code, is still included: open the site with `?classic` (for example `…/living-flower-garden/?classic`).
+The garden and the flower pictures are photorealistic images made with AI image generation for this project (see *Credits*). The petals, fireflies, sparkles and Garden Radio's music are made live in the browser. The original illustrated garden, where every petal and blade of grass is drawn with code, is still included: open the site with `?classic` (for example `…/living-flower-garden/?classic`).
 
 ## Features
 
 | | |
 |---|---|
-| **Garden** | A full-screen sunset meadow with a large cherry blossom tree, distant mountains and golden light, plus a moonlit night version. About 45 flowers in each picture are buttons: point at one and it glows with its name, click it to visit. Monarch butterflies, falling petals, golden light motes (fireflies at night) and sparkles are animated over the photograph, with a gentle parallax as the mouse moves. On narrow screens you can drag or use ← → to look around. |
+| **Garden** | A full-screen sunset meadow with a large cherry blossom tree, distant mountains and golden light, plus a moonlit night version. About 45 flowers in each picture are buttons: point at one and it glows with its name, click it to visit. Falling petals, golden light motes (fireflies at night) and sparkles are animated over the photograph, with a gentle parallax as the mouse moves. On narrow screens you can drag or use ← → to look around. |
 | **Classic garden** | `?classic` shows the original fully code-drawn garden (~600 procedurally grown flowers that bloom and dance), with the same interface. |
 | **10 species** | Rose, Sunflower, Tulip, Daisy, Lavender, Lily, Cherry Blossom (a small tree), Orchid, Cosmos and Bluebell. Each has its own petals, leaves, proportions, blooming style and dance. |
 | **Blooming** | Bud → stem grows → leaves unfold → petals open, at a different pace for each species. Late bloomers sprout while you visit, and flowers re-bloom now and then. |
@@ -20,7 +20,7 @@ The garden and the flower pictures are photorealistic images made with AI image 
 | **Daily messages** | 50+ hand-written messages per flower. The same message for every visitor all day, stable across refreshes; it changes at 00:00 UTC. |
 | **Surprise messages** | *“Another little reminder ♡”*: a separate 30-message pool per flower, random per visitor, with no repeats until all have been seen. |
 | **Garden Radio ♡** | 14 original generative tracks across soft piano, garden lo-fi, gentle acoustic, dreamy instrumental, relaxing ambient and nature ambience. A player bar at the bottom left has play/pause, mute, a volume slider and the current track; its panel adds next track, shuffle, repeat, the track list and time-of-day matching. Crossfades and auto-advance between tracks. |
-| **A living garden** | The photograph moves. The wind sways the meadow and the cherry blossom in passing gusts, and blows the petals along with it. The sun rises behind the tree, climbs into a blue midday sky, crosses to the right and sets on the mountains exactly where it sits in the photograph. Dusk turns the valley violet, then night falls: the moon rises, stars come out and fireflies appear while the butterflies rest. |
+| **A living garden** | The photograph moves. The wind sways the meadow and the cherry blossom in passing gusts, and blows the petals along with it. The sun rises behind the tree, climbs into a blue midday sky, crosses to the right and sets on the mountains exactly where it sits in the photograph. Dusk turns the valley violet, then night falls: the moon rises, stars come out and fireflies appear. |
 | **Day, night and in between** | **Day / Night** switches don't cut, they play the time forward: choosing Night from the afternoon shows the sunset, choosing Day at night shows the sunrise. The time menu has Automatic (follows the local clock, moving with it), **Watch a day go by** (a whole day in 2½ minutes), Morning, Afternoon, Evening and Night. A greeting card at the top changes with the time of day. |
 | **Accessible & responsive** | Desktop, tablet and phone layouts. Touch-friendly, keyboard support (← → to wander, Esc to go back), reduced-motion support, readable contrast. |
 | **Private** | No accounts and no tracking. Preferences (volume, shuffle, time mode, visited flowers, surprise progress) stay in `localStorage` on the visitor's device. |
@@ -54,7 +54,7 @@ src/
     Welcome/                 – the welcome screen
   garden/
     photo/hotspots.js        – where each flower sits in the day and night photographs
-    photo/ambient.js         – butterflies, petals, light motes, fireflies, sparkles
+    photo/ambient.js         – petals, light motes, fireflies, sparkles
     photo/sky.js             – the sky clock: sun and moon paths, daylight, wind, time transitions
     photo/sceneGL.js         – WebGL shader that brings the photograph to life (wind, sky, light)
     GardenEngine.js          – render loop, camera, input, picking, focus view

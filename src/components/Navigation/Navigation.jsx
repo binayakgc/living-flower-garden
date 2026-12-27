@@ -52,7 +52,7 @@ export default function Navigation({ timeMode, period, onTimeChange, visible }) 
               <li><strong>Garden Radio ♡</strong> — original music, composed live in your browser.</li>
               <li><strong>Time of day</strong> — the garden follows your clock, or pick morning, afternoon, evening or night.</li>
             </ul>
-            <p className="about-small">The garden and flower images were created with AI image generation for this site; the butterflies, petals, fireflies and music are made live in your browser. No accounts, no tracking — your preferences stay on this device.</p>
+            <p className="about-small">The garden and flower images were created with AI image generation for this site; the petals, fireflies and music are made live in your browser. No accounts, no tracking — your preferences stay on this device.</p>
           </div>
         </div>
       )}

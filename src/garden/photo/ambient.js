@@ -1,6 +1,6 @@
 /**
  * Ambient life drawn over the garden photograph on one transparent canvas:
- * monarch butterflies, drifting cherry petals, golden light motes by day,
+ * drifting cherry petals, golden light motes by day,
  * fireflies at night, and sparkle bursts when a flower is chosen.
  * Everything is in screen space and costs well under a millisecond a frame.
  */
@@ -13,21 +13,6 @@ const PETAL_COLS = [
   ['#ffc7da', '#ec7fa8'],
   ['#fff0f5', '#f3b2cb'],
 ];
-
-function makeButterfly(w, h, enter) {
-  const dir = Math.random() < 0.5 ? 1 : -1;
-  return {
-    x: enter ? (dir > 0 ? -40 : w + 40) : rand(0.1, 0.9) * w,
-    y: rand(0.12, 0.62) * h,
-    vx: dir * rand(18, 34),
-    phase: rand(0, TAU),
-    flap: rand(9, 13),
-    size: rand(13, 21) * Math.min(1.25, Math.max(0.75, w / 1400)),
-    wob: rand(0.4, 0.9),
-    rest: 0,
-    hue: Math.random() < 0.82 ? 'monarch' : 'blue',
-  };
-}
 
 function makePetal(w, h, anywhere) {
   const c = PETAL_COLS[(Math.random() * PETAL_COLS.length) | 0];
@@ -82,9 +67,7 @@ export class AmbientLayer {
   populate() {
     const { w, h } = this;
     const k = Math.min(1.2, Math.max(0.45, (w * h) / (1440 * 810)));
-    const nB = Math.round((w < 700 ? 3 : 5) * this.amount);
     const nP = Math.round(30 * k * this.amount);
-    this.butterflies = Array.from({ length: nB }, () => makeButterfly(w, h, false));
     this.petals = Array.from({ length: nP }, () => makePetal(w, h, true));
     // golden motes by day and fireflies by night both exist; their light fades with the hour
     this.motes = Array.from({ length: Math.round(34 * k) }, () => makeMote(w, h, false));
@@ -207,17 +190,6 @@ export class AmbientLayer {
     }
     ctx.globalAlpha = 1;
 
-    // butterflies
-    for (const b of this.butterflies) {
-      b.phase += move * b.flap;
-      b.x += b.vx * move;
-      b.y += Math.sin(t * b.wob * 2 + b.phase * 0.05) * 18 * move;
-      if (b.x < -60 || b.x > w + 60) Object.assign(b, makeButterfly(w, h, true));
-      if (this.day < 0.25) continue; // butterflies rest at night
-      ctx.globalAlpha = Math.min(1, (this.day - 0.25) * 2);
-      this.drawButterfly(b);
-    }
-
     // bursts
     for (let i = this.bursts.length - 1; i >= 0; i--) {
       const s = this.bursts[i];
@@ -246,69 +218,4 @@ export class AmbientLayer {
     ctx.globalAlpha = 1;
   }
 
-  /** A monarch (or a small blue) butterfly seen from above, wings flapping. */
-  drawButterfly(b) {
-    const { ctx } = this;
-    const s = b.size;
-    const open = 0.18 + 0.82 * Math.abs(Math.sin(b.phase));
-    const blue = b.hue === 'blue';
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    ctx.rotate((b.vx > 0 ? 1 : -1) * 0.35);
-    ctx.shadowColor = 'rgba(40, 20, 10, 0.25)';
-    ctx.shadowBlur = 4;
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.scale(side * open, 1);
-      // fore wing
-      const g = ctx.createLinearGradient(0, -s, s * 1.2, 0);
-      if (blue) { g.addColorStop(0, '#9fc4ff'); g.addColorStop(1, '#4d6fd8'); }
-      else { g.addColorStop(0, '#ffb43a'); g.addColorStop(0.6, '#f08a14'); g.addColorStop(1, '#d9680a'); }
-      ctx.fillStyle = g;
-      ctx.strokeStyle = blue ? '#1d2c66' : '#1c1008';
-      ctx.lineWidth = s * 0.09;
-      ctx.beginPath();
-      ctx.moveTo(0, -s * 0.1);
-      ctx.bezierCurveTo(s * 0.4, -s * 1.05, s * 1.25, -s * 1.1, s * 1.2, -s * 0.45);
-      ctx.bezierCurveTo(s * 1.1, -s * 0.05, s * 0.5, s * 0.05, 0, s * 0.05);
-      ctx.fill();
-      ctx.stroke();
-      // hind wing
-      ctx.beginPath();
-      ctx.moveTo(0, s * 0.02);
-      ctx.bezierCurveTo(s * 0.75, s * 0.02, s * 0.95, s * 0.55, s * 0.6, s * 0.85);
-      ctx.bezierCurveTo(s * 0.35, s * 1.02, s * 0.08, s * 0.6, 0, s * 0.25);
-      ctx.fill();
-      ctx.stroke();
-      if (!blue) {
-        // veins and white edge dots
-        ctx.shadowBlur = 0;
-        ctx.lineWidth = s * 0.045;
-        ctx.beginPath();
-        ctx.moveTo(s * 0.08, -s * 0.08); ctx.lineTo(s * 0.95, -s * 0.62);
-        ctx.moveTo(s * 0.1, -s * 0.02); ctx.lineTo(s * 1.05, -s * 0.25);
-        ctx.moveTo(s * 0.08, s * 0.1); ctx.lineTo(s * 0.62, s * 0.62);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        for (const [dx, dy] of [[1.08, -0.62], [1.14, -0.4], [0.95, -0.85], [0.62, 0.78], [0.78, 0.55]]) {
-          ctx.beginPath();
-          ctx.arc(s * dx, s * dy, s * 0.05, 0, TAU);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#20140c';
-    ctx.beginPath();
-    ctx.ellipse(0, s * 0.12, s * 0.09, s * 0.55, 0, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = '#20140c';
-    ctx.lineWidth = s * 0.04;
-    ctx.beginPath();
-    ctx.moveTo(0, -s * 0.38); ctx.quadraticCurveTo(-s * 0.12, -s * 0.7, -s * 0.22, -s * 0.78);
-    ctx.moveTo(0, -s * 0.38); ctx.quadraticCurveTo(s * 0.12, -s * 0.7, s * 0.22, -s * 0.78);
-    ctx.stroke();
-    ctx.restore();
-  }
 }
