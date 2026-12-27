@@ -38,7 +38,7 @@ const todayLabel = () => new Date().toLocaleDateString(undefined, { day: 'numeri
  * (opens the weather menu) and today's date (opens the calendar). On smaller
  * screens it shows in full for a while, then folds down to the weather and date.
  */
-export default function DailyGreeting({ period, dayLabel, visible, weather }) {
+export default function DailyGreeting({ period, dayLabel, visible, weather, newYear = false }) {
   const [expanded, setExpanded] = useState(true);
   const [open, setOpen] = useState(null); // 'calendar' | 'weather' | null
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function DailyGreeting({ period, dayLabel, visible, weather }) {
       <div className="greeting">
         <Laurel />
         <div className="greeting-body">
-          <p className="greeting-hello" role="status"><Icon period={period} /> {info.hello}</p>
+          <p className="greeting-hello" role="status">{newYear ? <span aria-hidden="true">🎆</span> : <Icon period={period} />} {newYear ? 'Happy New Year!' : info.hello}</p>
           <p className="greeting-wish">{info.wish}</p>
           <div className="greeting-info">
             <button

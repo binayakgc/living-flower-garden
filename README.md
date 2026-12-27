@@ -25,6 +25,7 @@ The garden and the flower pictures are photorealistic images made with AI image 
 | **Live local weather** | The garden shows the visitor's real weather: sunny, cloudy, rain, thunderstorm (with lightning), snow, fog and wind, with the real temperature, the real sunrise and sunset times, and the season (flipped for the southern hemisphere). A weather label in the greeting card opens a menu with today's details, reminders, and a choice to preview any weather in the garden. Data from [Open-Meteo](https://open-meteo.com/), which is free and needs no key. |
 | **Weather reminders** | "A little reminder ♡" card: sunscreen when the UV will be 3 or higher (the SunSmart level), an umbrella when rain is coming, and gentle notes for storms, heat, cold, strong wind and fog. Late in the evening it looks ahead to tomorrow. "Got it ♡" puts it away for the day. |
 | **Calendar** | Click the date in the greeting card for a see-through calendar, with the coming week's forecast on its days. Close it with × or Escape. |
+| **New Year fireworks** | In each visitor's own time zone: on New Year's Eve the last ten seconds are counted down over the garden, and at midnight a minute-long fireworks show with a grand finale begins for everyone on the page. All through 1 January, entering the garden brings a "Happy New Year" wish and a fireworks display, and the greeting says *Happy New Year!*. Night falls for the show, each burst lights the garden in its colour, and the bangs are made live in the browser (they follow the music's mute). With *reduce motion* a calm, still picture replaces the flashing. Preview any day with `?newyear` (1 January) or `?newyear=midnight` (a countdown a few seconds after entering). |
 | **Accessible & responsive** | Desktop, tablet and phone layouts. Touch-friendly, keyboard support (← → to wander, Esc to go back), reduced-motion support, readable contrast. |
 | **Private** | No accounts and no tracking. Preferences (volume, shuffle, time mode, visited flowers, surprise progress) stay in `localStorage` on the visitor's device. |
 
@@ -59,6 +60,7 @@ src/
     photo/hotspots.js        – where each flower sits in the day and night photographs
     photo/ambient.js         – petals, light motes, fireflies, sparkles
     photo/sky.js             – the sky clock: sun and moon paths, daylight, wind, time transitions
+    photo/fireworks.js       – New Year fireworks: rockets, bursts, glow and synthesised bangs
     photo/sceneGL.js         – WebGL shader that brings the photograph to life (wind, sky, light)
   weather/                   – location (time zone or rounded area), forecast, conditions, seasons, reminders
     GardenEngine.js          – render loop, camera, input, picking, focus view

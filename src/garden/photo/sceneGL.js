@@ -27,6 +27,7 @@ uniform vec2 uSun, uMoon;
 uniform vec3 uSunCol;
 uniform float uCloud, uRain, uSnow, uFog, uFlash;
 uniform vec3 uTint;
+uniform vec3 uFw;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -158,6 +159,8 @@ void main() {
   col = mix(col, fogCol, uFog * clamp(0.22 + m.b * 0.6 + m.r * 0.5, 0.0, 0.85));
   // lightning
   col += vec3(0.8, 0.85, 1.0) * uFlash * (0.18 + m.r * 0.55);
+  // fireworks light the sky, the hills and the flowers in their colour
+  col += uFw * (0.08 + m.r * 0.22 + m.b * 0.12 + smoothstep(0.55, 1.0, uv.y) * 0.08);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -201,7 +204,7 @@ export class SceneGL {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
     ['uPhoto', 'uMask', 'uTime', 'uWind', 'uMotion', 'uAspect', 'uRidge', 'uDay', 'uWarm', 'uDawn', 'uSunVis', 'uPhotoSky', 'uMoonA', 'uSun', 'uMoon', 'uSunCol',
-      'uCloud', 'uRain', 'uSnow', 'uFog', 'uFlash', 'uTint']
+      'uCloud', 'uRain', 'uSnow', 'uFog', 'uFlash', 'uTint', 'uFw']
       .forEach((n) => { this.u[n] = gl.getUniformLocation(prog, n); });
     this.ready = false;
   }
@@ -269,6 +272,8 @@ export class SceneGL {
     gl.uniform1f(u.uFlash, w.flash || 0);
     const t3 = w.tint || [1, 1, 1];
     gl.uniform3f(u.uTint, t3[0], t3[1], t3[2]);
+    const fw = w.fw || [0, 0, 0];
+    gl.uniform3f(u.uFw, fw[0], fw[1], fw[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }

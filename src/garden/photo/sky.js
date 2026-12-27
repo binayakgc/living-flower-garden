@@ -105,13 +105,13 @@ export class SkyClock {
     this.cycle = 0; // hours per second while the time-lapse runs
   }
 
-  setTarget(target, { instant = false } = {}) {
+  setTarget(target, { instant = false, duration = null } = {}) {
     target = wrapHour(target);
     if (instant) { this.hour = target; this.anim = null; return; }
     let dh = wrapHour(target - this.hour);
     if (dh > 21) dh -= 24; // up to three hours back: go straight back
     if (Math.abs(dh) < 1e-3) { this.anim = null; return; }
-    const dur = clamp(Math.abs(dh) * 0.75, 1.2, 9);
+    const dur = duration ?? clamp(Math.abs(dh) * 0.75, 1.2, 9);
     this.anim = { from: this.hour, dh, t: 0, dur };
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HOTSPOTS, PHOTO_W, PHOTO_H } from '../../garden/photo/hotspots.js';
 import { AmbientLayer } from '../../garden/photo/ambient.js';
 import { SceneGL } from '../../garden/photo/sceneGL.js';
+import { Fireworks } from '../../garden/photo/fireworks.js';
 import { skyState, windAt, SkyClock, RIDGE } from '../../garden/photo/sky.js';
 import { periodForHour } from '../../data/environments.js';
 import { FLOWER_BY_KEY, gardenImage } from '../../data/flowers.js';
@@ -25,11 +26,12 @@ const OVERSCAN = 1.04; // a little extra picture so the gentle parallax never sh
  */
 const CLEAR = { cloud: 0, rain: 0, snow: 0, fog: 0, storm: 0, windScale: 0.8 };
 
-export default function PhotoGarden({ engineRef, period, hour = 17, cycle = false, onPeriod, weather = CLEAR, sun = null, tint = null, reduced, onFocus, onUnfocus }) {
+export default function PhotoGarden({ engineRef, period, hour = 17, cycle = false, onPeriod, weather = CLEAR, sun = null, tint = null, fireworks = null, sound = { on: true, volume: 0.5 }, reduced, onFocus, onUnfocus }) {
   const stageRef = useRef(null);
   const worldRef = useRef(null);
   const canvasRef = useRef(null);
   const glRef = useRef(null);
+  const fwRef = useRef(null);
   const tipRef = useRef(null);
   const cbs = useRef({});
   cbs.current = { onFocus, onUnfocus, onPeriod };
@@ -49,6 +51,8 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
     const world = worldRef.current;
     const stage = stageRef.current;
     const ambient = new AmbientLayer(canvasRef.current);
+    const fw = new Fireworks(fwRef.current);
+    st.fw = fw;
 
     const layout = () => {
       const vw = window.innerWidth, vh = window.innerHeight;
@@ -148,6 +152,7 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
       setNight(n) { if (!st.scene) ambient.setMode(n); },
       setReducedMotion(r) {
         st.reduced = r;
+        st.fw?.setReduced(r);
         ambient.setReduced(r);
         stage.classList.toggle('reduced', r);
       },
@@ -201,8 +206,16 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
       const sky = skyState(h, st.sun);
       ambient.setWeather(wx);
       const flash = ambient.flash;
-      if (st.scene && (!st.reduced || moving || st.dirty || wxMoving)) {
-        st.scene.render(t, wind, st.reduced ? 0 : 1, sky, RIDGE, { ...wx, flash, tint: st.tint });
+      fw.setWind(wind);
+      // after the fireworks, the sky goes back to the real time
+      if (st.fwNight && !fw.active && fw.glowA <= 0) {
+        st.fwNight = false;
+        clock.setCycle(st.cycleRate || 0);
+        if (!st.cycleRate) clock.setTarget(st.hourTarget, { duration: 6, instant: st.reduced });
+      }
+      const fwGlow = fw.glowA > 0 ? fw.glow : null;
+      if (st.scene && (!st.reduced || moving || st.dirty || wxMoving || fwGlow)) {
+        st.scene.render(t, wind, st.reduced ? 0 : 1, sky, RIDGE, { ...wx, flash, tint: st.tint, fw: fwGlow });
         st.dirty = false;
       }
       if (st.scene) ambient.setLight(sky.day, st.reduced ? 0.6 : wind);
@@ -279,6 +292,7 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      fw.destroy();
       clearInterval(twinkle);
       ambient.destroy();
       stage.removeEventListener('pointerdown', down);
@@ -303,13 +317,31 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
   const firstHour = useRef(true);
   useEffect(() => {
     const st = s.current;
-    st.clock.setCycle(cycle ? 24 / 150 : 0); // a whole day in two and a half minutes
+    st.hourTarget = hour;
+    st.cycleRate = cycle ? 24 / 150 : 0; // a whole day in two and a half minutes
+    if (st.fwNight) return; // the fireworks keep the night until they finish
+    st.clock.setCycle(st.cycleRate);
     if (cycle) return;
     const instant = firstHour.current || reduced;
     firstHour.current = false;
     st.clock.setTarget(hour, { instant });
     st.dirty = true;
   }, [hour, cycle, reduced]);
+
+  // New Year fireworks: night falls quickly for the show
+  useEffect(() => {
+    const st = s.current;
+    if (!fireworks || !st.fw) return;
+    const h = st.clock.hour;
+    const dark = skyState(h, st.sun).day < 0.25;
+    st.fwNight = true;
+    st.clock.setCycle(0);
+    if (!dark) st.clock.setTarget(22.4, { duration: reduced ? 0.01 : 3.5 });
+    st.fw.start(fireworks.kind);
+    st.dirty = true;
+  }, [fireworks?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { s.current.fw?.setSound(sound.on, sound.volume); }, [sound.on, sound.volume]);
 
   // new sunrise / sunset times or season colours: draw again (matters with reduced motion)
   useEffect(() => { s.current.dirty = true; }, [sun, tint]);
@@ -357,6 +389,7 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
           ))}
         </div>
       </div>
+      <canvas ref={fwRef} className="ambient-canvas fireworks-canvas" aria-hidden="true" />
       <canvas ref={canvasRef} className="ambient-canvas" aria-hidden="true" />
       <div className="photo-vignette" aria-hidden="true" />
       <div ref={tipRef} className="garden-tooltip" aria-hidden="true" />
