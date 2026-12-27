@@ -109,3 +109,17 @@
 /* small phones: the flower mark alone, so the buttons never cover the name */
 @media (max-width: 410px) { .brand-name { display: none; } }
 @media (max-width: 470px) { .easy-read .brand-name { display: none; } }
+
+/* computers: the weather panel opens wide, like the calendar:
+   now + reminders on the left, garden weather + area on the right */
+@media (min-width: 900px) {
+  .weather-menu {
+    width: min(800px, calc(100vw - 48px)); max-height: calc(100vh - 170px);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; align-items: start;
+  }
+  .wm-main { grid-column: 1; }
+  .wm-side { grid-column: 2; padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, 0.3); }
+  .wm-side > .wm-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .wm-now { margin-right: 0; }
+  .wm-side .wm-section:first-child h3 { margin-right: 44px; }
+}

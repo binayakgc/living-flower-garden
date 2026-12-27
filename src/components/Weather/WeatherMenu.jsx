@@ -63,6 +63,7 @@ export default function WeatherMenu({ weather: w, onClose }) {
       <button ref={closeRef} type="button" className="cal-close" onClick={onClose} aria-label="Close weather">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
+      <div className="wm-main">
       <div className="wm-now">
         <span className="wm-icon" aria-hidden="true">{w.live ? w.desc.icon : '🌤️'}</span>
         <div>
@@ -84,7 +85,9 @@ export default function WeatherMenu({ weather: w, onClose }) {
           </ul>
         </section>
       )}
+      </div>
 
+      <div className="wm-side">
       <section className="wm-section">
         <h3 id="wm-show">Weather in the garden</h3>
         <div className="wm-choices" role="radiogroup" aria-labelledby="wm-show">
@@ -116,6 +119,7 @@ export default function WeatherMenu({ weather: w, onClose }) {
           Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.
         </p>
       </section>
+      </div>
     </div>
   );
 }
