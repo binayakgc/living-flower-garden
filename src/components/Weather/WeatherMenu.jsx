@@ -20,7 +20,7 @@ export function useFitToScreen(ref) {
   }, [ref]);
 }
 
-const PREVIEW_ICONS = { sunny: '☀️', cloudy: '☁️', rain: '🌧️', storm: '⛈️', snow: '❄️', fog: '🌫️', windy: '🍃' };
+const PREVIEW_ICONS = { sunny: '☀️', partly: '⛅', cloudy: '☁️', rain: '🌧️', storm: '⛈️', snow: '❄️', fog: '🌫️', windy: '🍃' };
 
 /**
  * The weather menu: today's weather and reminders, a choice to preview other

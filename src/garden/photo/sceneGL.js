@@ -41,6 +41,19 @@ float fbm(vec2 p) {
   return v;
 }
 
+// cumulus field: 0 = clear sky, 1 = thick cloud. Smaller and flatter towards the horizon.
+float cloudField(vec2 uv, float h, float t) {
+  float far = mix(1.8, 1.0, smoothstep(0.0, 0.7, h));
+  vec2 p = vec2(uv.x * uAspect * 2.0 * far + t * 0.012, uv.y * 2.5 * far * mix(1.6, 1.0, smoothstep(0.0, 0.6, h)));
+  vec2 q = vec2(noise(p * 0.8 + vec2(t * 0.004, 0.0)), noise(p * 0.8 + vec2(5.2, 1.3)));
+  float n = fbm(p + q * 0.9);
+  return n + (noise(p * 0.45 + 2.0) - 0.5) * 0.18; // big lumps, so clouds gather into heaps
+}
+float cloudCover(float n) {
+  float th = mix(0.7, 0.36, clamp(uCloud, 0.0, 1.0));
+  return smoothstep(th, th + 0.06, n) * smoothstep(0.0, 0.15, uCloud); // a clear sky stays clear
+}
+
 // sky colour at height h (0 at the horizon, 1 at the top of the picture)
 vec3 skyColour(float h) {
   vec3 dayTop = vec3(0.24, 0.47, 0.88), dayMid = vec3(0.47, 0.67, 0.93), dayHor = vec3(0.76, 0.86, 0.96);
@@ -60,7 +73,12 @@ void main() {
   vec2 uv = vUv;
   // the photograph's own golden sky only belongs to a clear evening
   float photoSky = uPhotoSky * (1.0 - clamp(uCloud * 1.3 + uFog, 0.0, 1.0));
-  float sunVis = uSunVis * (1.0 - smoothstep(0.1, 0.9, uCloud) * 0.97);
+  // overcast greys the whole sky; below that the clouds are separate, with clear sky between them
+  float overcast = smoothstep(0.5, 0.95, uCloud);
+  float scattered = clamp(uCloud * 2.2, 0.0, 1.0) * (1.0 - overcast);
+  float sunH = clamp((uRidge - uSun.y) / uRidge, 0.0, 1.0);
+  float sunCov = uCloud > 0.01 ? cloudCover(cloudField(uSun, sunH, uTime)) * (1.0 - photoSky) : 0.0;
+  float sunVis = uSunVis * (1.0 - overcast * 0.97) * (1.0 - sunCov * 0.85);
   vec4 m = texture2D(uMask, uv);
   float t = uTime;
 
@@ -107,8 +125,14 @@ void main() {
   land += uSunCol * exp(-sunDist * 5.0) * 0.22 * uWarm * sunVis * (m.b + 0.25);
   // weather on the land: soft grey light under cloud, darker and cooler in rain, pale in snow
   float ll = dot(land, vec3(0.3, 0.59, 0.11));
-  land = mix(land, vec3(ll) * vec3(0.93, 0.96, 1.02), uCloud * 0.4 + uRain * 0.15);
-  land *= 1.0 - uCloud * 0.22 - uRain * 0.14;
+  land = mix(land, vec3(ll) * vec3(0.93, 0.96, 1.02), overcast * 0.4 + uCloud * 0.08 + uRain * 0.15);
+  land *= 1.0 - overcast * 0.2 - uCloud * 0.04 - uRain * 0.14 - sunCov * scattered * 0.1;
+  // shadows of passing clouds sliding over the hills and the meadow
+  if (scattered > 0.01 && m.r < 0.99) {
+    vec2 sp = vec2(uv.x * uAspect * 1.1 + uTime * 0.012, uv.y * 2.2);
+    float shade = smoothstep(0.52, 0.66, fbm(sp + vec2(3.7, 8.1)) + (uCloud - 0.45) * 0.25);
+    land *= 1.0 - shade * scattered * 0.2 * smoothstep(0.3, 0.8, uDay);
+  }
   land = mix(land, land * vec3(0.9, 0.95, 1.05), uRain * 0.6);
   land = mix(land, land * 0.7 + vec3(0.5, 0.54, 0.62) * mix(0.25, 1.0, uDay), uSnow * 0.35);
   land *= uTint;
@@ -120,16 +144,23 @@ void main() {
     // the sun: soft glow, a band along the horizon when it is low, then the disc
     // overcast: the sky greys over
     vec3 grey = mix(vec3(0.55, 0.58, 0.63), vec3(0.74, 0.76, 0.79), uSnow) * mix(0.12, 1.0, smoothstep(0.0, 0.8, uDay)) * (1.0 - uRain * 0.3);
-    sky = mix(sky, grey, smoothstep(0.0, 0.9, uCloud) * 0.88);
+    sky = mix(sky, grey, overcast * 0.88 + scattered * 0.06);
     sky += uSunCol * (exp(-sunDist * 8.0) * 0.5 + exp(-sunDist * 28.0) * 0.55) * sunVis;
     sky += uSunCol * exp(-abs(uv.y - uRidge) * 12.0) * exp(-abs(toSun.x) * 2.0) * 0.4 * uWarm * sunVis;
     sky = mix(sky, vec3(1.0, 0.97, 0.9), smoothstep(0.03, 0.024, sunDist) * sunVis);
     // drifting clouds, lit by the sun or the moon
-    float cl = fbm(vec2(uv.x * 3.0 + t * 0.006, uv.y * 9.0 - t * 0.002));
-    float cov = smoothstep(0.56 - uCloud * 0.42, 0.82 - uCloud * 0.3, cl) * smoothstep(0.05 - uCloud * 0.05, 0.35 - uCloud * 0.2, h) * (1.0 - photoSky);
-    vec3 lit = mix(vec3(1.0), uSunCol * 1.05 + vec3(0.1, 0.05, 0.12), uWarm * (1.0 - uCloud * 0.7)) * mix(0.3, 1.0, uDay) * (1.0 - uRain * 0.4 - uCloud * 0.15);
-    vec3 cloudCol = mix(vec3(0.16, 0.18, 0.3), lit, smoothstep(0.0, 0.5, uDay));
-    sky = mix(sky, cloudCol, cov * 0.7);
+    float cl = cloudField(uv, h, t);
+    float cov = cloudCover(cl) * smoothstep(0.02, 0.12, h) * (1.0 - photoSky);
+    // thick middles sit in their own shadow; thin edges and the side facing the sun glow
+    float thick = smoothstep(0.0, 0.3, cl - mix(0.7, 0.36, clamp(uCloud, 0.0, 1.0)));
+    float toward = cloudField(uv + normalize(vec2(uSun.x - uv.x, uSun.y - uv.y) + 1e-4) * 0.02, h, t);
+    float rim = clamp((cl - toward) * 9.0, 0.0, 1.0);
+    vec3 lit = mix(vec3(1.0), uSunCol * 1.05 + vec3(0.1, 0.05, 0.12), uWarm * (1.0 - overcast * 0.7)) * mix(0.3, 1.0, uDay) * (1.0 - uRain * 0.4 - overcast * 0.15);
+    vec3 shadowCol = lit * mix(vec3(0.62, 0.66, 0.76), vec3(0.72, 0.74, 0.8), overcast);
+    vec3 cloudCol = mix(lit, shadowCol, thick * (0.55 + 0.45 * rim));
+    cloudCol += uSunCol * exp(-sunDist * 6.0) * (1.0 - thick) * 0.35 * sunVis * uDay;  // silver lining near the sun
+    cloudCol = mix(vec3(0.14, 0.16, 0.27) * (0.8 + 0.4 * (1.0 - thick)), cloudCol, smoothstep(0.0, 0.5, uDay));
+    sky = mix(sky, cloudCol, cov * mix(0.92, 0.7, overcast));
     // stars
     float dark = (1.0 - smoothstep(0.0, 0.4, uDay));
     vec2 g = uv * vec2(uAspect * 110.0, 110.0);

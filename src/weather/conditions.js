@@ -8,6 +8,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** What visitors can preview from the weather menu, besides the live weather. */
 export const WEATHER_PREVIEWS = {
   sunny: { code: 0, wind: 8, label: 'Sunny' },
+  partly: { code: 2, wind: 10, label: 'Partly cloudy' },
   cloudy: { code: 3, wind: 12, label: 'Cloudy' },
   rain: { code: 63, wind: 18, label: 'Rain' },
   storm: { code: 95, wind: 34, label: 'Storm' },

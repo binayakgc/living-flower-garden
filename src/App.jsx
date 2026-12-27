@@ -10,7 +10,7 @@ import MessageCard from './components/MessageCard/MessageCard.jsx';
 import MusicPlayer from './components/MusicPlayer/MusicPlayer.jsx';
 import { FLOWERS, FLOWER_BY_KEY } from './data/flowers.js';
 import { PERIOD_INFO } from './data/environments.js';
-import { useTimeOfDay } from './hooks/useTimeOfDay.js';
+import { useTimeOfDay, TIME_MODES } from './hooks/useTimeOfDay.js';
 import { useWeather } from './hooks/useWeather.js';
 import ReminderCard from './components/Weather/ReminderCard.jsx';
 import NewYearWish from './components/NewYear/NewYearWish.jsx';
@@ -104,7 +104,7 @@ export default function App() {
   useEffect(() => {
     if (!import.meta.env.DEV) return undefined;
     const q = new URLSearchParams(window.location.search);
-    if (q.has('time')) time.setMode(q.get('time'));
+    if (TIME_MODES.includes(q.get('time'))) time.setMode(q.get('time'));
     if (q.has('tray')) setTrayOpen(q.get('tray') !== '0');
     window.__garden = engineRef; // lets tests set the sky clock: __garden.current.setHour(6.2)
     if (q.has('fps')) {
