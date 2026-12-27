@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { PERIOD_INFO } from '../../data/environments.js';
+import { formatTemp } from '../../weather/conditions.js';
+import Calendar from '../Calendar/Calendar.jsx';
+import WeatherMenu from '../Weather/WeatherMenu.jsx';
 import './DailyGreeting.css';
 
 const Icon = ({ period }) => {
@@ -31,31 +34,65 @@ const Laurel = ({ flip }) => (
 const todayLabel = () => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
- * Time-of-day greeting card at the top of the garden. It stays on wide
- * screens; on smaller ones it shows for a while, then tucks itself away.
+ * Time-of-day greeting card at the top of the garden, with the local weather
+ * (opens the weather menu) and today's date (opens the calendar). On smaller
+ * screens it shows in full for a while, then folds down to the weather and date.
  */
-export default function DailyGreeting({ period, dayLabel, visible }) {
+export default function DailyGreeting({ period, dayLabel, visible, weather }) {
   const [expanded, setExpanded] = useState(true);
+  const [open, setOpen] = useState(null); // 'calendar' | 'weather' | null
   useEffect(() => {
     if (!visible) return undefined;
     setExpanded(true);
     const id = setTimeout(() => setExpanded(false), 9000);
     return () => clearTimeout(id);
   }, [period, visible]);
+  useEffect(() => {
+    document.body.classList.toggle('is-popover', !!open);
+    return () => document.body.classList.remove('is-popover');
+  }, [open]);
+
   const info = PERIOD_INFO[period];
+  const w = weather;
+  const where = w?.place ? (w.usingMyArea ? 'your area' : `${w.place.name} area`) : '';
+  const hasWeather = w && (w.live || w.mode !== 'live');
+  const weatherText = hasWeather ? [formatTemp(w.live ? w.temp : null, w.fahrenheit), w.desc.text].filter(Boolean).join(' ') : 'Weather';
+  const toggle = (which) => setOpen((o) => (o === which ? null : which));
+
   return (
-    <div
-      className={`greeting ${visible ? 'show' : ''} ${expanded ? 'expanded' : ''}`}
-      role="status"
-      aria-label={`${info.hello} ${info.wish} Today's flower messages are for ${dayLabel}.`}
-    >
-      <Laurel />
-      <div className="greeting-body">
-        <p className="greeting-hello"><Icon period={period} /> {info.hello}</p>
-        <p className="greeting-wish">{info.wish}</p>
-        <p className="greeting-date">— {todayLabel()} —</p>
+    <div className={`greeting-wrap ${visible ? 'show' : ''} ${expanded || open ? 'expanded' : ''}`}>
+      <div className="greeting">
+        <Laurel />
+        <div className="greeting-body">
+          <p className="greeting-hello" role="status"><Icon period={period} /> {info.hello}</p>
+          <p className="greeting-wish">{info.wish}</p>
+          <div className="greeting-info">
+            <button
+              type="button" className={`greet-chip weather-chip ${open === 'weather' ? 'on' : ''}`}
+              onClick={() => toggle('weather')} aria-expanded={open === 'weather'} aria-haspopup="dialog"
+              aria-label={`Weather: ${weatherText}${where ? `, ${where}` : ''}${w?.seasonInfo ? `, ${w.seasonInfo.label}` : ''}. Open the weather menu`}
+              title="Weather and reminders"
+            >
+              <span aria-hidden="true">{hasWeather ? w.desc.icon : '🌤️'}</span>
+              <span>{weatherText}</span>
+              {where && <span className="chip-soft">· {where}</span>}
+              {w?.seasonInfo && <span className="chip-soft season">· {w.seasonInfo.label}</span>}
+              {w?.reminders?.length > 0 && <span className="chip-dot" aria-hidden="true" />}
+            </button>
+            <button
+              type="button" className={`greet-chip date-chip ${open === 'calendar' ? 'on' : ''}`}
+              onClick={() => toggle('calendar')} aria-expanded={open === 'calendar'} aria-haspopup="dialog"
+              aria-label={`Today is ${todayLabel()}. Open the calendar`} title={`Open the calendar · flower messages for ${dayLabel}`}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="chip-ico"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+              {todayLabel()}
+            </button>
+          </div>
+        </div>
+        <Laurel flip />
       </div>
-      <Laurel flip />
+      {open === 'calendar' && <Calendar weather={w} onClose={() => setOpen(null)} />}
+      {open === 'weather' && <WeatherMenu weather={w} onClose={() => setOpen(null)} />}
     </div>
   );
 }

@@ -23,20 +23,38 @@ const ARC = 0.33;                // how high the sun climbs at noon (fraction of
 /** Hours used by the time-of-day choices. Evening is the photograph's own golden moment. */
 export const PRESET_HOURS = { morning: 7.4, afternoon: 16.6, evening: GOLDEN_HOUR, night: 23.4 };
 
+/** The same choices for a place's real sunrise and sunset (from the weather forecast). */
+export function presetHours(sun) {
+  if (!sun) return PRESET_HOURS;
+  const { rise, set } = sun;
+  return {
+    morning: rise + 1.4,
+    afternoon: Math.min(16.6, set - 2),
+    evening: set - 0.2,
+    night: Math.max(23.4 - (18.5 - set) * 0.3, set + 3),
+  };
+}
+
 export const wrapHour = (h) => ((h % 24) + 24) % 24;
 
-/** Everything the scene needs to light itself at hour h (0–24, fractional). */
-export function skyState(hour) {
+/**
+ * Everything the scene needs to light itself at hour h (0–24, fractional).
+ * sun: { rise, set } local hours of the real sunrise and sunset, when known.
+ */
+export function skyState(hour, sun) {
   const h = wrapHour(hour);
-  const dayLen = SUNSET - SUNRISE;
+  const RISE = sun?.rise ?? SUNRISE;
+  const SET = sun?.set ?? SUNSET;
+  const GOLD = SET - (SUNSET - GOLDEN_HOUR);
+  const dayLen = SET - RISE;
   let sunX, elev;
-  if (h >= SUNRISE && h <= SUNSET) {
-    const s = (h - SUNRISE) / dayLen;
+  if (h >= RISE && h <= SET) {
+    const s = (h - RISE) / dayLen;
     elev = Math.sin(Math.PI * s);
     sunX = mix(RISE_X, SET_X, s);
   } else {
     // below the horizon: keep moving on, out of sight behind the land
-    const s = wrapHour(h - SUNSET) / (24 - dayLen);
+    const s = wrapHour(h - SET) / (24 - dayLen);
     elev = -Math.sin(Math.PI * s) * 0.6;
     sunX = s < 0.5 ? SET_X + s * 0.3 : RISE_X - (1 - s) * 0.3;
   }
@@ -44,15 +62,16 @@ export function skyState(hour) {
 
   const day = smooth(-0.2, 0.03, elev);            // 0 deep night … 1 full daylight
   const warm = elev > 0 ? 1 - smooth(0.06, 0.5, elev) : 1; // golden light near the horizon
-  const dawn = h >= 2 && h < 12.5 ? smooth(2, 3, h) * (1 - smooth(11.5, 12.5, h)) : 0; // morning side: pinker, cooler
+  const noon = (RISE + SET) / 2;
+  const dawn = h >= 2 && h < noon ? smooth(2, 3, h) * (1 - smooth(noon - 0.7, noon, h)) : 0; // morning side: pinker, cooler
   const sunVis = smooth(-0.1, 0.01, elev);
   const high = smooth(0.02, 0.5, elev);
   const sunCol = [1, mix(0.55, 0.96, high), mix(0.22, 0.88, high)];
   // near the golden moment the photograph's real sky shows through
-  const photoSky = h > 16 && h < 20.5 ? 0.92 * Math.exp(-(((h - GOLDEN_HOUR) / 0.42) ** 2)) : 0;
+  const photoSky = Math.abs(h - GOLD) < 2 ? 0.92 * Math.exp(-(((h - GOLD) / 0.42) ** 2)) : 0;
 
   // the moon rises over the right after dusk and sets on the left before dawn
-  const mn = wrapHour(h - 19) / 10.5;
+  const mn = wrapHour(h - SET - 0.5) / Math.max(6, 24 - dayLen - 1);
   let moonX = 0.5, moonY = 1.5, moonA = 0;
   if (mn <= 1) {
     const me = Math.sin(Math.PI * mn);

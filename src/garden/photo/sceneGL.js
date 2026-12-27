@@ -25,6 +25,8 @@ uniform float uTime, uWind, uMotion, uAspect, uRidge;
 uniform float uDay, uWarm, uDawn, uSunVis, uPhotoSky, uMoonA;
 uniform vec2 uSun, uMoon;
 uniform vec3 uSunCol;
+uniform float uCloud, uRain, uSnow, uFog, uFlash;
+uniform vec3 uTint;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -55,6 +57,9 @@ vec3 skyColour(float h) {
 
 void main() {
   vec2 uv = vUv;
+  // the photograph's own golden sky only belongs to a clear evening
+  float photoSky = uPhotoSky * (1.0 - clamp(uCloud * 1.3 + uFog, 0.0, 1.0));
+  float sunVis = uSunVis * (1.0 - smoothstep(0.1, 0.9, uCloud) * 0.97);
   vec4 m = texture2D(uMask, uv);
   float t = uTime;
 
@@ -81,10 +86,10 @@ void main() {
   // the photograph has the sunset baked in: a bright, orange glow around its sun
   // and long rays across the valley. Away from the golden hour, calm that down.
   vec2 toBaked = vec2((uv.x - 0.706) * uAspect, (uv.y - 0.37) * 1.6);
-  float baked = exp(-length(toBaked) * 3.2) * (1.0 - m.r) * (1.0 - uPhotoSky);
+  float baked = exp(-length(toBaked) * 3.2) * (1.0 - m.r) * (1.0 - photoSky);
   float bl = dot(c, vec3(0.3, 0.59, 0.11));
   vec3 calm = mix(vec3(bl), c, 0.7) * vec3(0.86, 0.9, 1.0);
-  c = mix(c, calm * (1.0 - 0.28 * baked), clamp(baked * 1.6, 0.0, 0.85));
+  c = mix(c, calm * (1.0 - 0.28 * baked), clamp(baked * (1.6 + uCloud * 1.2), 0.0, 0.92));
   float lum = dot(c, vec3(0.3, 0.59, 0.11));
   vec3 noon = pow(c, vec3(0.94)) * vec3(0.93, 1.0, 1.12) * 1.05;
   noon = mix(vec3(dot(noon, vec3(0.3, 0.59, 0.11))), noon, 0.92);
@@ -98,20 +103,30 @@ void main() {
   vec3 land = mix(nightL, twL, smoothstep(0.0, 0.55, uDay));
   land = mix(land, dayL, smoothstep(0.45, 1.0, uDay));
   land = mix(land, horizon, m.b * 0.42);
-  land += uSunCol * exp(-sunDist * 5.0) * 0.22 * uWarm * uSunVis * (m.b + 0.25);
+  land += uSunCol * exp(-sunDist * 5.0) * 0.22 * uWarm * sunVis * (m.b + 0.25);
+  // weather on the land: soft grey light under cloud, darker and cooler in rain, pale in snow
+  float ll = dot(land, vec3(0.3, 0.59, 0.11));
+  land = mix(land, vec3(ll) * vec3(0.93, 0.96, 1.02), uCloud * 0.4 + uRain * 0.15);
+  land *= 1.0 - uCloud * 0.22 - uRain * 0.14;
+  land = mix(land, land * vec3(0.9, 0.95, 1.05), uRain * 0.6);
+  land = mix(land, land * 0.7 + vec3(0.5, 0.54, 0.62) * mix(0.25, 1.0, uDay), uSnow * 0.35);
+  land *= uTint;
 
   // ---- sky, painted live ----
   vec3 sky = land;
   if (m.r > 0.002) {
     sky = skyColour(h);
     // the sun: soft glow, a band along the horizon when it is low, then the disc
-    sky += uSunCol * (exp(-sunDist * 8.0) * 0.5 + exp(-sunDist * 28.0) * 0.55) * uSunVis;
-    sky += uSunCol * exp(-abs(uv.y - uRidge) * 12.0) * exp(-abs(toSun.x) * 2.0) * 0.4 * uWarm * uSunVis;
-    sky = mix(sky, vec3(1.0, 0.97, 0.9), smoothstep(0.03, 0.024, sunDist) * uSunVis);
+    // overcast: the sky greys over
+    vec3 grey = mix(vec3(0.55, 0.58, 0.63), vec3(0.74, 0.76, 0.79), uSnow) * mix(0.12, 1.0, smoothstep(0.0, 0.8, uDay)) * (1.0 - uRain * 0.3);
+    sky = mix(sky, grey, smoothstep(0.0, 0.9, uCloud) * 0.88);
+    sky += uSunCol * (exp(-sunDist * 8.0) * 0.5 + exp(-sunDist * 28.0) * 0.55) * sunVis;
+    sky += uSunCol * exp(-abs(uv.y - uRidge) * 12.0) * exp(-abs(toSun.x) * 2.0) * 0.4 * uWarm * sunVis;
+    sky = mix(sky, vec3(1.0, 0.97, 0.9), smoothstep(0.03, 0.024, sunDist) * sunVis);
     // drifting clouds, lit by the sun or the moon
     float cl = fbm(vec2(uv.x * 3.0 + t * 0.006, uv.y * 9.0 - t * 0.002));
-    float cov = smoothstep(0.56, 0.82, cl) * smoothstep(0.05, 0.35, h) * (1.0 - uPhotoSky);
-    vec3 lit = mix(vec3(1.0), uSunCol * 1.05 + vec3(0.1, 0.05, 0.12), uWarm) * mix(0.3, 1.0, uDay);
+    float cov = smoothstep(0.56 - uCloud * 0.42, 0.82 - uCloud * 0.3, cl) * smoothstep(0.05 - uCloud * 0.05, 0.35 - uCloud * 0.2, h) * (1.0 - photoSky);
+    vec3 lit = mix(vec3(1.0), uSunCol * 1.05 + vec3(0.1, 0.05, 0.12), uWarm * (1.0 - uCloud * 0.7)) * mix(0.3, 1.0, uDay) * (1.0 - uRain * 0.4 - uCloud * 0.15);
     vec3 cloudCol = mix(vec3(0.16, 0.18, 0.3), lit, smoothstep(0.0, 0.5, uDay));
     sky = mix(sky, cloudCol, cov * 0.7);
     // stars
@@ -124,19 +139,26 @@ void main() {
       float sz = 0.1 + (r - 0.972) * 5.0;
       float st = smoothstep(sz, 0.0, length(fract(g) - 0.5 - off * 0.6));
       float tw = 0.55 + 0.45 * sin(t * (1.5 + r * 3.0) + r * 60.0);
-      sky += vec3(0.95, 0.96, 1.0) * st * tw * dark * dark * (1.0 - cov) * smoothstep(0.03, 0.2, h) * 1.6;
+      sky += vec3(0.95, 0.96, 1.0) * st * tw * dark * dark * (1.0 - cov) * (1.0 - uCloud) * (1.0 - uFog) * smoothstep(0.03, 0.2, h) * 1.6;
     }
     // the moon
     vec2 toMoon = vec2((uv.x - uMoon.x) * uAspect, uv.y - uMoon.y);
     float md = length(toMoon);
-    sky += vec3(0.55, 0.62, 0.95) * exp(-md * 11.0) * 0.4 * uMoonA;
+    float moonA = uMoonA * (1.0 - uCloud * 0.8) * (1.0 - uFog * 0.7);
+    sky += vec3(0.55, 0.62, 0.95) * exp(-md * 11.0) * 0.4 * moonA;
     vec3 moonCol = vec3(0.97, 0.96, 0.9) * (0.82 + 0.18 * noise(toMoon * 90.0 + 4.0));
-    sky = mix(sky, moonCol, smoothstep(0.027, 0.023, md) * uMoonA * (1.0 - cov * 0.6));
+    sky = mix(sky, moonCol, smoothstep(0.027, 0.023, md) * moonA * (1.0 - cov * 0.6));
     // around the golden moment the photograph's own sky shows through
-    sky = mix(sky, texture2D(uPhoto, uv).rgb, uPhotoSky);
+    sky = mix(sky, texture2D(uPhoto, uv).rgb, photoSky);
   }
 
-  gl_FragColor = vec4(mix(land, sky, m.r), 1.0);
+  vec3 col = mix(land, sky, m.r);
+  // fog: thicker with distance
+  vec3 fogCol = mix(vec3(0.1, 0.11, 0.18), mix(vec3(0.8, 0.82, 0.85), vec3(0.92, 0.8, 0.74), uWarm * 0.5), smoothstep(0.0, 0.8, uDay));
+  col = mix(col, fogCol, uFog * clamp(0.22 + m.b * 0.6 + m.r * 0.5, 0.0, 0.85));
+  // lightning
+  col += vec3(0.8, 0.85, 1.0) * uFlash * (0.18 + m.r * 0.55);
+  gl_FragColor = vec4(col, 1.0);
 }`;
 
 function compile(gl, type, src) {
@@ -178,7 +200,8 @@ export class SceneGL {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
-    ['uPhoto', 'uMask', 'uTime', 'uWind', 'uMotion', 'uAspect', 'uRidge', 'uDay', 'uWarm', 'uDawn', 'uSunVis', 'uPhotoSky', 'uMoonA', 'uSun', 'uMoon', 'uSunCol']
+    ['uPhoto', 'uMask', 'uTime', 'uWind', 'uMotion', 'uAspect', 'uRidge', 'uDay', 'uWarm', 'uDawn', 'uSunVis', 'uPhotoSky', 'uMoonA', 'uSun', 'uMoon', 'uSunCol',
+      'uCloud', 'uRain', 'uSnow', 'uFog', 'uFlash', 'uTint']
       .forEach((n) => { this.u[n] = gl.getUniformLocation(prog, n); });
     this.ready = false;
   }
@@ -218,7 +241,8 @@ export class SceneGL {
     this.gl.viewport(0, 0, w, h);
   }
 
-  render(time, wind, motion, s, ridge) {
+  /** w: weather look { cloud, rain, snow, fog, flash, tint: [r, g, b] } */
+  render(time, wind, motion, s, ridge, w = {}) {
     if (!this.ready) return;
     const { gl, u } = this;
     gl.useProgram(this.prog);
@@ -238,6 +262,13 @@ export class SceneGL {
     gl.uniform2f(u.uSun, s.sunX, s.sunY);
     gl.uniform2f(u.uMoon, s.moonX, s.moonY);
     gl.uniform3f(u.uSunCol, s.sunCol[0], s.sunCol[1], s.sunCol[2]);
+    gl.uniform1f(u.uCloud, w.cloud || 0);
+    gl.uniform1f(u.uRain, w.rain || 0);
+    gl.uniform1f(u.uSnow, w.snow || 0);
+    gl.uniform1f(u.uFog, w.fog || 0);
+    gl.uniform1f(u.uFlash, w.flash || 0);
+    const t3 = w.tint || [1, 1, 1];
+    gl.uniform3f(u.uTint, t3[0], t3[1], t3[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }

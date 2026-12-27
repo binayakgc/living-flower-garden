@@ -23,7 +23,9 @@ const OVERSCAN = 1.04; // a little extra picture so the gentle parallax never sh
  * sky and sets with the hour, until night falls. Without WebGL the two still
  * photographs are shown, graded for the time of day.
  */
-export default function PhotoGarden({ engineRef, period, hour = 17, cycle = false, onPeriod, reduced, onFocus, onUnfocus }) {
+const CLEAR = { cloud: 0, rain: 0, snow: 0, fog: 0, storm: 0, windScale: 0.8 };
+
+export default function PhotoGarden({ engineRef, period, hour = 17, cycle = false, onPeriod, weather = CLEAR, sun = null, tint = null, reduced, onFocus, onUnfocus }) {
   const stageRef = useRef(null);
   const worldRef = useRef(null);
   const canvasRef = useRef(null);
@@ -37,7 +39,10 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
   const set = night && live === false ? 'night' : 'day';
   const setRef = useRef(set);
   setRef.current = set;
-  const s = useRef({ pan: 0, par: { x: 0, y: 0 }, focus: null, entered: false, drag: null, dragged: false, reduced: false, lay: null, clock: new SkyClock(hour), dirty: true });
+  const s = useRef({ pan: 0, par: { x: 0, y: 0 }, focus: null, entered: false, drag: null, dragged: false, reduced: false, lay: null, clock: new SkyClock(hour), dirty: true, wx: { ...CLEAR }, wxTarget: { ...CLEAR }, sun: null, tint: [1, 1, 1] });
+  s.current.wxTarget = weather;
+  s.current.sun = sun;
+  s.current.tint = tint || [1, 1, 1];
 
   useEffect(() => {
     const st = s.current;
@@ -185,10 +190,19 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
       const moving = clock.moving;
       const h = clock.update(dt);
       const t = now / 1000;
-      const wind = windAt(t);
-      const sky = skyState(h);
-      if (st.scene && (!st.reduced || moving || st.dirty)) {
-        st.scene.render(t, wind, st.reduced ? 0 : 1, sky, RIDGE);
+      // the weather changes gently, over a few seconds
+      const wx = st.wx, tg = st.wxTarget;
+      let wxMoving = false;
+      for (const k of Object.keys(CLEAR)) {
+        const d = (tg[k] ?? 0) - wx[k];
+        if (Math.abs(d) > 0.001) { wx[k] += st.reduced ? d : d * Math.min(1, dt * 0.8); wxMoving = true; }
+      }
+      const wind = windAt(t) * wx.windScale;
+      const sky = skyState(h, st.sun);
+      ambient.setWeather(wx);
+      const flash = ambient.flash;
+      if (st.scene && (!st.reduced || moving || st.dirty || wxMoving)) {
+        st.scene.render(t, wind, st.reduced ? 0 : 1, sky, RIDGE, { ...wx, flash, tint: st.tint });
         st.dirty = false;
       }
       if (st.scene) ambient.setLight(sky.day, st.reduced ? 0.6 : wind);
@@ -296,6 +310,9 @@ export default function PhotoGarden({ engineRef, period, hour = 17, cycle = fals
     st.clock.setTarget(hour, { instant });
     st.dirty = true;
   }, [hour, cycle, reduced]);
+
+  // new sunrise / sunset times or season colours: draw again (matters with reduced motion)
+  useEffect(() => { s.current.dirty = true; }, [sun, tint]);
 
   useEffect(() => {
     engineRef.current?.setReducedMotion(reduced);

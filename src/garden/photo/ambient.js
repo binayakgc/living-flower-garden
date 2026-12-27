@@ -1,7 +1,8 @@
 /**
  * Ambient life drawn over the garden photograph on one transparent canvas:
- * drifting cherry petals, golden light motes by day,
- * fireflies at night, and sparkle bursts when a flower is chosen.
+ * drifting cherry petals, golden light motes by day, fireflies at night,
+ * rain, snow and lightning for the live weather, and sparkle bursts when a
+ * flower is chosen.
  * Everything is in screen space and costs well under a millisecond a frame.
  */
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -36,6 +37,13 @@ function makeMote(w, h, night) {
   };
 }
 
+function makeDrop(w, h, anywhere) {
+  return { x: rand(-0.2, 1.1) * w, y: anywhere ? rand(-0.1, 1) * h : rand(-0.15, -0.02) * h, v: rand(0.85, 1.15), len: rand(12, 22), a: rand(0.18, 0.4) };
+}
+function makeFlake(w, h, anywhere) {
+  return { x: rand(-0.1, 1.1) * w, y: anywhere ? rand(-0.1, 1) * h : rand(-0.1, -0.02) * h, v: rand(28, 70), r: rand(1.2, 3.4), t: rand(0, TAU), sw: rand(0.6, 1.6) };
+}
+
 export class AmbientLayer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -45,6 +53,9 @@ export class AmbientLayer {
     this.day = 1;   // 0 night … 1 day, set continuously by the sky clock
     this.wind = 1;  // wind strength, shared with the swaying photograph
     this.reduced = false;
+    this.weather = { rain: 0, snow: 0, storm: 0 };
+    this.flash = 0;          // lightning brightness, read by the WebGL scene too
+    this.nextBolt = rand(4, 9);
     this.bursts = [];
     this.running = false;
     this.last = 0;
@@ -72,6 +83,16 @@ export class AmbientLayer {
     // golden motes by day and fireflies by night both exist; their light fades with the hour
     this.motes = Array.from({ length: Math.round(34 * k) }, () => makeMote(w, h, false));
     this.flies = Array.from({ length: Math.round(46 * k) }, () => Object.assign(makeMote(w, h, true), { fly: true }));
+    this.k = k;
+    this.drops = Array.from({ length: Math.round(320 * k) }, () => makeDrop(w, h, true));
+    this.flakes = Array.from({ length: Math.round(220 * k) }, () => makeFlake(w, h, true));
+  }
+
+  /** Rain, snow and storm strength (0–1), eased over time by the caller. */
+  setWeather(wx) {
+    const changed = Math.abs(wx.rain - this.weather.rain) + Math.abs(wx.snow - this.weather.snow) > 0.01;
+    this.weather = wx;
+    if (this.reduced && changed) this.needsDraw = true;
   }
 
   setMode(night, amount = 1) {
@@ -90,6 +111,59 @@ export class AmbientLayer {
   setReduced(r) {
     this.reduced = r;
     if (r) this.draw(0); // one still frame
+  }
+
+  drawWeather(dt, move) {
+    const { ctx, w, h } = this;
+    const { rain, snow, storm } = this.weather;
+    const slant = (this.wind - 0.5) * 0.35; // rain leans with the wind
+    if (rain > 0.02) {
+      const n = Math.round(this.drops.length * rain);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 1.1;
+      const light = 0.55 + 0.45 * this.day;
+      ctx.strokeStyle = `rgba(${Math.round(200 * light)}, ${Math.round(215 * light)}, ${Math.round(235 * light)}, 1)`;
+      for (let i = 0; i < n; i++) {
+        const d = this.drops[i];
+        const sp = 900 * d.v;
+        d.y += sp * move;
+        d.x += sp * slant * move;
+        if (d.y > h + 30 || d.x > w + 40) Object.assign(d, makeDrop(w, h, false));
+        ctx.globalAlpha = d.a * (0.6 + 0.4 * rain);
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - d.len * slant, d.y - d.len);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (snow > 0.02) {
+      const n = Math.round(this.flakes.length * snow);
+      ctx.fillStyle = '#fff';
+      for (let i = 0; i < n; i++) {
+        const f = this.flakes[i];
+        f.t += move * f.sw;
+        f.y += f.v * move;
+        f.x += (Math.sin(f.t) * 14 + (this.wind - 0.4) * 40) * move;
+        if (f.y > h + 10 || f.x > w + 20) Object.assign(f, makeFlake(w, h, false));
+        ctx.globalAlpha = 0.55 + 0.35 * (f.r / 3.4);
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // lightning now and then in a storm (not with reduced motion: no flashing)
+    if (storm > 0.3 && !this.reduced) {
+      this.nextBolt -= dt;
+      if (this.nextBolt <= 0) { this.flash = 1; this.nextBolt = rand(5, 13); this.second = rand(0.12, 0.25); }
+    }
+    if (this.second != null && this.flash < 0.55) { this.second -= dt; if (this.second <= 0) { this.flash = 0.8; this.second = null; } }
+    if (this.flash > 0) {
+      ctx.fillStyle = `rgba(235, 240, 255, ${this.flash * 0.22})`;
+      ctx.fillRect(0, 0, w, h);
+      this.flash = Math.max(0, this.flash - dt * 4);
+    }
   }
 
   /** Sparkle burst at a screen point, tinted with the flower's colour. */
@@ -161,8 +235,11 @@ export class AmbientLayer {
     }
     ctx.globalCompositeOperation = 'source-over';
 
-    // petals
-    for (const p of this.petals) {
+    // petals (fewer in rain and snow)
+    const petalShare = 1 - Math.max(this.weather.rain, this.weather.snow) * 0.75;
+    const nPetals = Math.round(this.petals.length * petalShare);
+    for (let i = 0; i < nPetals; i++) {
+      const p = this.petals[i];
       p.t += move;
       p.x += (p.vx * (0.35 + this.wind * 1.1) + Math.sin(p.t * p.sway) * 22) * move;
       p.y += p.vy * (0.75 + this.wind * 0.35) * move;
@@ -189,6 +266,8 @@ export class AmbientLayer {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+
+    this.drawWeather(dt, move);
 
     // bursts
     for (let i = this.bursts.length - 1; i >= 0; i--) {

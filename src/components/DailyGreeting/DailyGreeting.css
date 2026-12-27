@@ -1,5 +1,12 @@
-.greeting {
+.greeting-wrap {
   position: fixed; top: clamp(14px, 2.6vh, 26px); left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 15;
+  max-width: calc(100% - 28px);
+  opacity: 0; transform: translateY(-12px); pointer-events: none;
+  transition: opacity 1s ease, transform 1s ease;
+}
+.greeting-wrap.show { opacity: 1; transform: none; transition-delay: 1.2s; pointer-events: auto; }
+.greeting {
+  position: relative; margin: 0 auto; width: max-content;
   display: flex; align-items: center; gap: 6px; padding: 10px 18px 10px;
   max-width: min(440px, calc(100% - 28px)); border-radius: 34px; color: #fff; text-align: center;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 240, 246, 0.12));
@@ -7,14 +14,21 @@
   box-shadow: 0 12px 34px rgba(60, 30, 60, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
   text-shadow: 0 1px 4px rgba(60, 30, 50, 0.4);
-  opacity: 0; transform: translateY(-12px); pointer-events: none;
-  transition: opacity 1s ease, transform 1s ease;
 }
-.greeting.show { opacity: 1; transform: none; transition-delay: 1.2s; }
 .greeting-body { padding: 0 4px; }
 .greeting-hello { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font: 600 1.85rem/1.1 var(--hand); }
 .greeting-wish { margin: 4px 0 2px; font: 500 0.95rem/1.35 var(--sans); }
-.greeting-date { margin: 0; font: 600 0.78rem/1.3 var(--sans); letter-spacing: 0.04em; opacity: 0.92; }
+.greeting-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.greet-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.14); color: #fff; cursor: pointer;
+  font: 700 0.78rem/1.1 var(--sans); letter-spacing: 0.02em; text-shadow: inherit; transition: background 0.2s ease;
+}
+.greet-chip:hover, .greet-chip:focus-visible, .greet-chip.on { background: rgba(255, 255, 255, 0.32); outline: none; }
+.greet-chip:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7); }
+.chip-soft { font-weight: 600; opacity: 0.92; }
+.chip-ico { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.chip-dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: #ff8fb3; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
 .greet-ico { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 0 8px rgba(255, 210, 120, 0.8)); }
 .greet-ico.sun { fill: #ffcf4d; }
 .greet-ico.sun.evening { fill: #ffa26b; }
@@ -23,12 +37,19 @@
 .laurel.flip { transform: scaleX(-1); }
 
 /* where the header has no room for it, it shows for a while and then tucks away */
+/* where the header has no room for the whole card, it folds down to the weather and the date after a while */
 @media (max-width: 1199px) {
-  .greeting { top: clamp(76px, 10vh, 92px); }
-  .greeting:not(.expanded) { opacity: 0; transform: translateY(-12px); transition-delay: 0s; }
+  .greeting-wrap { top: clamp(76px, 10vh, 92px); }
+  .greeting-wrap:not(.expanded) .greeting-hello,
+  .greeting-wrap:not(.expanded) .greeting-wish,
+  .greeting-wrap:not(.expanded) .laurel { display: none; }
+  .greeting-wrap:not(.expanded) .greeting { padding: 6px 8px; }
+  .greeting-wrap:not(.expanded) .greeting-info { margin-top: 0; }
 }
-@media (max-width: 899px) { body.is-focused .greeting { opacity: 0; } }
-@media (max-width: 520px) { .greeting-hello { font-size: 1.5rem; } .greeting-wish { font-size: 0.85rem; } .laurel { display: none; } }
+@media (max-width: 520px) {
+  .greeting-hello { font-size: 1.5rem; } .greeting-wish { font-size: 0.85rem; } .laurel { display: none; }
+  .chip-soft.season { display: none; }
+}
 
 /* where the panel would reach up to it, the greeting steps aside while a flower is open */
-@media (max-height: 759px), (max-width: 1199px) { body.is-focused .greeting { opacity: 0; } }
+@media (max-height: 759px), (max-width: 1199px) { body.is-focused .greeting-wrap { opacity: 0; pointer-events: none; } }

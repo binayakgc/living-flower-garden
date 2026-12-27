@@ -11,6 +11,8 @@ import MusicPlayer from './components/MusicPlayer/MusicPlayer.jsx';
 import { FLOWERS, FLOWER_BY_KEY } from './data/flowers.js';
 import { PERIOD_INFO } from './data/environments.js';
 import { useTimeOfDay } from './hooks/useTimeOfDay.js';
+import { useWeather } from './hooks/useWeather.js';
+import ReminderCard from './components/Weather/ReminderCard.jsx';
 import { useDailyMessages, useSurpriseMessages } from './hooks/useDailyMessages.js';
 import { useMusicPlayer } from './hooks/useMusicPlayer.js';
 import { useReducedMotion } from './hooks/useReducedMotion.js';
@@ -23,7 +25,8 @@ const wideScreen = () => typeof window !== 'undefined' && window.innerWidth >= 9
 
 export default function App() {
   const engineRef = useRef(null);
-  const time = useTimeOfDay();
+  const weather = useWeather();
+  const time = useTimeOfDay(weather.sun);
   const { getDaily, dayLabel } = useDailyMessages();
   const nextSurprise = useSurpriseMessages();
   // during the time-lapse the music keeps to the real clock instead of skipping every half minute
@@ -134,10 +137,11 @@ export default function App() {
     <div className="app" style={{ '--tray-h': trayOpen && !focused ? '402px' : '128px' }}>
       {CLASSIC
         ? <GardenCanvas engineRef={engineRef} env={time.env} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />
-        : <PhotoGarden engineRef={engineRef} period={time.period} hour={time.targetHour} cycle={time.mode === 'cycle'} onPeriod={time.setScenePeriod} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />}
+        : <PhotoGarden engineRef={engineRef} period={time.period} hour={time.targetHour} cycle={time.mode === 'cycle'} onPeriod={time.setScenePeriod} weather={weather.scene} sun={weather.sun} tint={weather.seasonInfo?.tint} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />}
 
       <Navigation timeMode={time.mode} period={time.period} onTimeChange={time.setMode} visible={ui} />
-      <DailyGreeting period={time.period} dayLabel={dayLabel} visible={ui} />
+      <DailyGreeting period={time.period} dayLabel={dayLabel} visible={ui} weather={weather} />
+      <ReminderCard reminders={weather.reminders} visible={ui} />
       <MusicPlayer music={music} period={time.period} visible={ui} />
       <HintSign visible={ui && !focused && visited.length === 0} />
 
