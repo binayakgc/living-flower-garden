@@ -57,6 +57,8 @@ export class AmbientLayer {
     this.ctx = canvas.getContext('2d');
     this.night = false;
     this.amount = 1;
+    this.day = 1;   // 0 night … 1 day, set continuously by the sky clock
+    this.wind = 1;  // wind strength, shared with the swaying photograph
     this.reduced = false;
     this.bursts = [];
     this.running = false;
@@ -80,19 +82,26 @@ export class AmbientLayer {
   populate() {
     const { w, h } = this;
     const k = Math.min(1.2, Math.max(0.45, (w * h) / (1440 * 810)));
-    const nB = this.night ? 0 : Math.round((w < 700 ? 3 : 5) * this.amount);
-    const nP = Math.round((this.night ? 12 : 30) * k * this.amount);
-    const nM = Math.round((this.night ? 46 : 34) * k);
+    const nB = Math.round((w < 700 ? 3 : 5) * this.amount);
+    const nP = Math.round(30 * k * this.amount);
     this.butterflies = Array.from({ length: nB }, () => makeButterfly(w, h, false));
     this.petals = Array.from({ length: nP }, () => makePetal(w, h, true));
-    this.motes = Array.from({ length: nM }, () => makeMote(w, h, this.night));
+    // golden motes by day and fireflies by night both exist; their light fades with the hour
+    this.motes = Array.from({ length: Math.round(34 * k) }, () => makeMote(w, h, false));
+    this.flies = Array.from({ length: Math.round(46 * k) }, () => Object.assign(makeMote(w, h, true), { fly: true }));
   }
 
   setMode(night, amount = 1) {
-    if (night === this.night && amount === this.amount) return;
-    this.night = night;
-    this.amount = amount;
-    this.populate();
+    this.day = night ? 0 : 1;
+    if (amount !== this.amount) { this.amount = amount; this.populate(); }
+  }
+
+  /** Continuous light (0 night … 1 day) and wind strength, updated every frame. */
+  setLight(day, wind) {
+    // with reduced motion the layer only redraws when something changes
+    if (this.reduced && Math.abs(day - this.day) > 0.004) this.needsDraw = true;
+    this.day = day;
+    this.wind = wind;
   }
 
   setReduced(r) {
@@ -132,7 +141,7 @@ export class AmbientLayer {
     if (!this.running) return;
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
-    if (!this.reduced || this.bursts.length) this.draw(dt, now / 1000);
+    if (!this.reduced || this.bursts.length || this.needsDraw) { this.needsDraw = false; this.draw(dt, now / 1000); }
     requestAnimationFrame(this.frame);
   }
 
@@ -141,34 +150,39 @@ export class AmbientLayer {
     ctx.clearRect(0, 0, w, h);
     const move = this.reduced ? 0 : dt;
 
-    // light motes (day) or fireflies (night)
+    // golden light motes by day, fireflies by night, cross-fading with the hour
     ctx.globalCompositeOperation = 'lighter';
-    for (const m of this.motes) {
-      m.t += move * m.sp;
-      m.x += (m.vx + Math.sin(m.t) * 8) * move;
-      m.y += (m.vy + Math.cos(m.t * 0.7) * 5) * move;
-      if (m.y < h * 0.2 || m.x < -10 || m.x > w + 10) Object.assign(m, makeMote(w, h, this.night), { y: h * rand(0.6, 1) });
-      const pulse = this.night ? 0.35 + 0.65 * Math.max(0, Math.sin(m.t * 1.7)) : 0.5 + 0.5 * Math.sin(m.t * 2);
-      const R = m.r * (this.night ? 5 : 3.5);
-      const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, R);
-      if (this.night) {
-        g.addColorStop(0, `rgba(255, 246, 170, ${0.95 * pulse})`);
-        g.addColorStop(0.25, `rgba(226, 255, 120, ${0.45 * pulse})`);
-        g.addColorStop(1, 'rgba(200, 255, 100, 0)');
-      } else {
-        g.addColorStop(0, `rgba(255, 238, 190, ${0.75 * pulse})`);
-        g.addColorStop(1, 'rgba(255, 210, 140, 0)');
+    const groups = [[this.motes, this.day * (0.4 + 0.6 * this.day)], [this.flies, (1 - this.day) ** 1.5]];
+    for (const [list, vis] of groups) {
+      for (const m of list) {
+        m.t += move * m.sp;
+        m.x += (m.vx + Math.sin(m.t) * 8 + (this.wind - 0.6) * 10) * move;
+        m.y += (m.vy + Math.cos(m.t * 0.7) * 5) * move;
+        if (m.y < h * 0.2 || m.x < -10 || m.x > w + 10) Object.assign(m, makeMote(w, h, !!m.fly), { y: h * rand(0.6, 1), fly: m.fly });
+        if (vis < 0.02) continue;
+        const pulse = m.fly ? 0.35 + 0.65 * Math.max(0, Math.sin(m.t * 1.7)) : 0.5 + 0.5 * Math.sin(m.t * 2);
+        const a = pulse * vis;
+        const R = m.r * (m.fly ? 5 : 3.5);
+        const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, R);
+        if (m.fly) {
+          g.addColorStop(0, `rgba(255, 246, 170, ${0.95 * a})`);
+          g.addColorStop(0.25, `rgba(226, 255, 120, ${0.45 * a})`);
+          g.addColorStop(1, 'rgba(200, 255, 100, 0)');
+        } else {
+          g.addColorStop(0, `rgba(255, 238, 190, ${0.75 * a})`);
+          g.addColorStop(1, 'rgba(255, 210, 140, 0)');
+        }
+        ctx.fillStyle = g;
+        ctx.fillRect(m.x - R, m.y - R, R * 2, R * 2);
       }
-      ctx.fillStyle = g;
-      ctx.fillRect(m.x - R, m.y - R, R * 2, R * 2);
     }
     ctx.globalCompositeOperation = 'source-over';
 
     // petals
     for (const p of this.petals) {
       p.t += move;
-      p.x += (p.vx + Math.sin(p.t * p.sway) * 22) * move;
-      p.y += p.vy * move;
+      p.x += (p.vx * (0.35 + this.wind * 1.1) + Math.sin(p.t * p.sway) * 22) * move;
+      p.y += p.vy * (0.75 + this.wind * 0.35) * move;
       p.rot += p.vr * move;
       p.flip += p.vf * move;
       if (p.y > h + 20 || p.x > w + 30) Object.assign(p, makePetal(w, h, false));
@@ -181,7 +195,7 @@ export class AmbientLayer {
       g.addColorStop(0, p.c0);
       g.addColorStop(1, p.c1);
       ctx.fillStyle = g;
-      ctx.globalAlpha = this.night ? 0.55 : 0.92;
+      ctx.globalAlpha = 0.5 + 0.42 * this.day;
       ctx.beginPath();
       ctx.moveTo(-p.s, 0);
       ctx.bezierCurveTo(-p.s * 0.4, -p.s * 0.75, p.s * 0.6, -p.s * 0.6, p.s, -p.s * 0.08);
@@ -199,6 +213,8 @@ export class AmbientLayer {
       b.x += b.vx * move;
       b.y += Math.sin(t * b.wob * 2 + b.phase * 0.05) * 18 * move;
       if (b.x < -60 || b.x > w + 60) Object.assign(b, makeButterfly(w, h, true));
+      if (this.day < 0.25) continue; // butterflies rest at night
+      ctx.globalAlpha = Math.min(1, (this.day - 0.25) * 2);
       this.drawButterfly(b);
     }
 

@@ -20,7 +20,8 @@ The garden and the flower pictures are photorealistic images made with AI image 
 | **Daily messages** | 50+ hand-written messages per flower. The same message for every visitor all day, stable across refreshes; it changes at 00:00 UTC. |
 | **Surprise messages** | *“Another little reminder ♡”*: a separate 30-message pool per flower, random per visitor, with no repeats until all have been seen. |
 | **Garden Radio ♡** | 14 original generative tracks across soft piano, garden lo-fi, gentle acoustic, dreamy instrumental, relaxing ambient and nature ambience. A player bar at the bottom left has play/pause, mute, a volume slider and the current track; its panel adds next track, shuffle, repeat, the track list and time-of-day matching. Crossfades and auto-advance between tracks. |
-| **Day, night and in between** | A **Day / Night** switch crossfades between the sunset and moonlit photographs. A menu adds Automatic (follows the local clock), Morning, Afternoon, Evening and Night; morning and evening are colour grades of the day photograph. A greeting card at the top changes with the time of day. |
+| **A living garden** | The photograph moves. The wind sways the meadow and the cherry blossom in passing gusts, and blows the petals along with it. The sun rises behind the tree, climbs into a blue midday sky, crosses to the right and sets on the mountains exactly where it sits in the photograph. Dusk turns the valley violet, then night falls: the moon rises, stars come out and fireflies appear while the butterflies rest. |
+| **Day, night and in between** | **Day / Night** switches don't cut, they play the time forward: choosing Night from the afternoon shows the sunset, choosing Day at night shows the sunrise. The time menu has Automatic (follows the local clock, moving with it), **Watch a day go by** (a whole day in 2½ minutes), Morning, Afternoon, Evening and Night. A greeting card at the top changes with the time of day. |
 | **Accessible & responsive** | Desktop, tablet and phone layouts. Touch-friendly, keyboard support (← → to wander, Esc to go back), reduced-motion support, readable contrast. |
 | **Private** | No accounts and no tracking. Preferences (volume, shuffle, time mode, visited flowers, surprise progress) stay in `localStorage` on the visitor's device. |
 
@@ -54,6 +55,8 @@ src/
   garden/
     photo/hotspots.js        – where each flower sits in the day and night photographs
     photo/ambient.js         – butterflies, petals, light motes, fireflies, sparkles
+    photo/sky.js             – the sky clock: sun and moon paths, daylight, wind, time transitions
+    photo/sceneGL.js         – WebGL shader that brings the photograph to life (wind, sky, light)
     GardenEngine.js          – render loop, camera, input, picking, focus view
     world.js                 – world constants, breeze, garden layout, grass
     scene.js                 – sky, sun, moon, stars, clouds, hills, ground, lighting
@@ -92,6 +95,8 @@ The look follows two design references: a photorealistic golden-hour meadow fram
 The garden is drawn on a single `<canvas>`. With hundreds of animated flowers, thousands of grass blades and particles, one canvas performs far better than thousands of SVG/DOM nodes. Flowers are rendered once into cached sprites (refreshed only when their bloom stage changes), cropped to their measured outline once fully bloomed, and the breeze is applied with a cheap skew. The big cherry tree is grown once by recursive branching into a single image. The nearest row of flowers is drawn at low resolution and stretched, which reads as a camera's shallow depth of field and works in every browser (unlike canvas `filter`, which Safari has long lacked). Grass is batched by colour. The focused flower is drawn live, in full detail, on a second canvas above the blurred garden. Animation pauses automatically when the tab is hidden.
 
 ## How it works
+
+**The living photograph.** `public/images/garden-mask.png` is a map of the day photograph made once with Python (NumPy/SciPy): red marks the open sky (found above the mountain line where the image is smooth, so the cherry blossom is excluded), green marks what the wind can move (more in the foreground, gently in the canopy, never the mountains), and blue marks distance for haze. Each frame, a WebGL shader (`sceneGL.js`) draws the photograph through that map: it nudges the green areas with travelling gust waves, paints a live sky in the red area (colours, sun, glow, clouds, moon, stars), and relights the land for the hour (neutral at noon, golden near sunrise and sunset, violet at dusk, moonlit at night). Around the golden hour the photograph's own sky shows through, so the scene matches the original picture. `sky.js` keeps the clock: `skyState(hour)` gives the sun and moon positions and light levels, `windAt(t)` is shared by the shader and the drifting petals, and `SkyClock` moves the time forward to a new choice. Without WebGL the two still photographs are shown instead, and with *reduce motion* the wind stops and times change without animating.
 
 **Daily messages.** `dailyIndex(flower, N, date)` returns `(utcDayNumber + offset(flower)) mod N`. Every visitor shares the same UTC day number, so everyone sees the same message, refreshing changes nothing, and each flower steps through all of its messages before any repeats. The UI shows the message date.
 

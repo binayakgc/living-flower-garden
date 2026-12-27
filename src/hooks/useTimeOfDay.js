@@ -1,17 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ENVIRONMENTS, envForHour, localHour, periodForHour, PERIODS } from '../data/environments.js';
 import { loadPref, savePref } from '../utils/storage.js';
+import { PRESET_HOURS } from '../garden/photo/sky.js';
+
+export const TIME_MODES = ['auto', 'cycle', ...PERIODS];
 
 /**
  * Time-of-day environment.
  * mode: 'auto' (follows the visitor's local clock, default) or a period name.
  * A manual choice overrides the clock until the visitor returns to 'auto'.
+ * 'cycle' is a time-lapse: the living garden runs through a whole day and
+ * reports which part of it is showing (setScenePeriod).
  */
 export function useTimeOfDay() {
   const [mode, setModeState] = useState(() => {
     const m = loadPref('timeMode', 'auto');
-    return m === 'auto' || PERIODS.includes(m) ? m : 'auto';
+    return TIME_MODES.includes(m) ? m : 'auto';
   });
+  const [scenePeriod, setScenePeriod] = useState(null);
   const [hour, setHour] = useState(localHour);
 
   useEffect(() => {
@@ -25,8 +31,10 @@ export function useTimeOfDay() {
   };
 
   const autoPeriod = periodForHour(hour);
-  const period = mode === 'auto' ? autoPeriod : mode;
-  const env = useMemo(() => (mode === 'auto' ? envForHour(hour) : ENVIRONMENTS[mode]), [mode, hour]);
+  const period = mode === 'auto' ? autoPeriod : mode === 'cycle' ? (scenePeriod || autoPeriod) : mode;
+  const env = useMemo(() => (mode === 'auto' || mode === 'cycle' ? envForHour(hour) : ENVIRONMENTS[mode]), [mode, hour]);
+  // the hour the living garden's sky moves towards
+  const targetHour = mode === 'auto' || mode === 'cycle' ? hour : PRESET_HOURS[mode];
 
-  return { mode, setMode, period, autoPeriod, env, hour };
+  return { mode, setMode, period, autoPeriod, env, hour, targetHour, setScenePeriod };
 }

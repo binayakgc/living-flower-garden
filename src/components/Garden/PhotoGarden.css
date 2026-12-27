@@ -68,3 +68,10 @@ body.is-focused .hotspot:not(.active) { pointer-events: none; }
 .hotspot:focus-visible { outline: none; }
 .hotspot.active::after { opacity: 1; transform: scale(1); animation: spot-pulse 2.4s ease-in-out infinite; }
 @keyframes spot-pulse { 0%, 100% { transform: scale(0.96); opacity: 0.75; } 50% { transform: scale(1.08); opacity: 1; } }
+
+/* the living scene (WebGL) replaces the still photographs once it is ready */
+.photo-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
+.photo-stage.live .photo-gl { opacity: 1; }
+.photo-stage.live .photo-img.night,
+.photo-stage.live .photo-grade,
+.photo-stage.live .photo-glow { display: none; }

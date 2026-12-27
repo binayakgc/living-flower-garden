@@ -26,7 +26,8 @@ export default function App() {
   const time = useTimeOfDay();
   const { getDaily, dayLabel } = useDailyMessages();
   const nextSurprise = useSurpriseMessages();
-  const music = useMusicPlayer(time.period);
+  // during the time-lapse the music keeps to the real clock instead of skipping every half minute
+  const music = useMusicPlayer(time.mode === 'cycle' ? time.autoPeriod : time.period);
   const reduced = useReducedMotion();
 
   const [entered, setEntered] = useState(false);
@@ -99,6 +100,7 @@ export default function App() {
     const q = new URLSearchParams(window.location.search);
     if (q.has('time')) time.setMode(q.get('time'));
     if (q.has('tray')) setTrayOpen(q.get('tray') !== '0');
+    window.__garden = engineRef; // lets tests set the sky clock: __garden.current.setHour(6.2)
     if (q.has('fps')) {
       // measure real frame intervals for 6 s after the garden has settled
       setTimeout(() => {
@@ -132,7 +134,7 @@ export default function App() {
     <div className="app" style={{ '--tray-h': trayOpen && !focused ? '402px' : '128px' }}>
       {CLASSIC
         ? <GardenCanvas engineRef={engineRef} env={time.env} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />
-        : <PhotoGarden engineRef={engineRef} period={time.period} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />}
+        : <PhotoGarden engineRef={engineRef} period={time.period} hour={time.targetHour} cycle={time.mode === 'cycle'} onPeriod={time.setScenePeriod} reduced={reduced} onFocus={handleFocus} onUnfocus={handleUnfocus} />}
 
       <Navigation timeMode={time.mode} period={time.period} onTimeChange={time.setMode} visible={ui} />
       <DailyGreeting period={time.period} dayLabel={dayLabel} visible={ui} />

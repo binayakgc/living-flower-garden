@@ -33,12 +33,15 @@ export default function TimeEnvironment({ mode, period, onChange }) {
   }, [open]);
 
   const isNight = period === 'night';
-  const options = [{ key: 'auto', label: 'Automatic', icon: '🕰️', note: 'Follows your local time' }, ...PERIODS.map((p) => ({ key: p, label: PERIOD_INFO[p].label, icon: PERIOD_INFO[p].icon }))];
+  const options = [
+    { key: 'auto', label: 'Automatic', icon: '🕰️', note: 'Follows your local time' },
+    { key: 'cycle', label: 'Watch a day go by', icon: '🌅', note: 'Sunrise to starlight in 2½ minutes' },
+    ...PERIODS.map((p) => ({ key: p, label: PERIOD_INFO[p].label, icon: PERIOD_INFO[p].icon }))];
 
   return (
     <div className="time-env" ref={ref}>
       <div className="daynight glass-pill" role="group" aria-label="Day or night">
-        <button type="button" className={!isNight ? 'on' : ''} aria-pressed={!isNight} onClick={() => onChange(isNight || mode === 'auto' ? 'afternoon' : mode)}>
+        <button type="button" className={!isNight ? 'on' : ''} aria-pressed={!isNight} onClick={() => onChange(isNight || mode === 'auto' || mode === 'cycle' ? 'afternoon' : mode)}>
           <Sun /> <span>Day</span>
         </button>
         <button type="button" className={isNight ? 'on' : ''} aria-pressed={isNight} onClick={() => onChange('night')}>
@@ -46,10 +49,10 @@ export default function TimeEnvironment({ mode, period, onChange }) {
         </button>
       </div>
       <button
-        type="button" className={`glass-pill icon-btn te-more ${mode === 'auto' ? 'is-auto' : ''}`}
+        type="button" className={`glass-pill icon-btn te-more ${mode === 'auto' || mode === 'cycle' ? 'is-auto' : ''}`}
         onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}
-        aria-label={`Time of day: ${mode === 'auto' ? 'automatic, ' : ''}${PERIOD_INFO[period].label}. More choices`}
-        title={mode === 'auto' ? `Automatic · ${PERIOD_INFO[period].label}` : PERIOD_INFO[period].label}
+        aria-label={`Time of day: ${mode === 'auto' ? 'automatic, ' : mode === 'cycle' ? 'watching a day go by, ' : ''}${PERIOD_INFO[period].label}. More choices`}
+        title={mode === 'auto' ? `Automatic · ${PERIOD_INFO[period].label}` : mode === 'cycle' ? `A day going by · ${PERIOD_INFO[period].label}` : PERIOD_INFO[period].label}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="te-ico clock"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
       </button>

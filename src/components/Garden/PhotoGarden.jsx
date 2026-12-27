@@ -1,6 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HOTSPOTS, PHOTO_W, PHOTO_H } from '../../garden/photo/hotspots.js';
 import { AmbientLayer } from '../../garden/photo/ambient.js';
+import { SceneGL } from '../../garden/photo/sceneGL.js';
+import { skyState, windAt, SkyClock, RIDGE } from '../../garden/photo/sky.js';
+import { periodForHour } from '../../data/environments.js';
 import { FLOWER_BY_KEY, gardenImage } from '../../data/flowers.js';
 import './Garden.css';
 import './PhotoGarden.css';
@@ -14,19 +17,27 @@ const OVERSCAN = 1.04; // a little extra picture so the gentle parallax never sh
  * and opens its message. It exposes the same small API the illustrated
  * GardenEngine did (enter, focusType, unfocus, bloomFocused), so the rest
  * of the app does not need to know which garden is showing.
+ *
+ * Where WebGL is available the photograph comes alive (see garden/photo/sceneGL.js):
+ * the wind moves the flowers and the blossom, and the sun rises, crosses the
+ * sky and sets with the hour, until night falls. Without WebGL the two still
+ * photographs are shown, graded for the time of day.
  */
-export default function PhotoGarden({ engineRef, period, reduced, onFocus, onUnfocus }) {
+export default function PhotoGarden({ engineRef, period, hour = 17, cycle = false, onPeriod, reduced, onFocus, onUnfocus }) {
   const stageRef = useRef(null);
   const worldRef = useRef(null);
   const canvasRef = useRef(null);
+  const glRef = useRef(null);
   const tipRef = useRef(null);
   const cbs = useRef({});
-  cbs.current = { onFocus, onUnfocus };
+  cbs.current = { onFocus, onUnfocus, onPeriod };
+  const [live, setLive] = useState(null); // null while starting, then true (WebGL) or false (still photographs)
   const night = period === 'night';
-  const set = night ? 'night' : 'day';
+  // the living garden is always the one photograph; only the fallback swaps pictures at night
+  const set = night && live === false ? 'night' : 'day';
   const setRef = useRef(set);
   setRef.current = set;
-  const s = useRef({ pan: 0, par: { x: 0, y: 0 }, focus: null, entered: false, drag: null, dragged: false, reduced: false, lay: null });
+  const s = useRef({ pan: 0, par: { x: 0, y: 0 }, focus: null, entered: false, drag: null, dragged: false, reduced: false, lay: null, clock: new SkyClock(hour), dirty: true });
 
   useEffect(() => {
     const st = s.current;
@@ -46,6 +57,13 @@ export default function PhotoGarden({ engineRef, period, reduced, onFocus, onUnf
       world.style.width = `${W}px`;
       world.style.height = `${H}px`;
       stage.classList.toggle('pannable', st.lay.pannable);
+      if (st.scene) {
+        // keep the drawing sharp but bounded: at most ~3.2 million pixels
+        const maxPx = st.lay.mobile ? 1.8e6 : 3.2e6; // phones draw fewer pixels to save battery
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(maxPx / (W * H)));
+        st.scene.resize(W, H, Math.max(0.5, dpr));
+        st.dirty = true;
+      }
     };
 
     const target = () => {
@@ -122,19 +140,67 @@ export default function PhotoGarden({ engineRef, period, reduced, onFocus, onUnf
         const p = screenOf(st.focus);
         ambient.burst(p.x, p.y, FLOWER_BY_KEY[st.focus.type]?.accent, true);
       },
-      setNight(n) { ambient.setMode(n); },
+      setNight(n) { if (!st.scene) ambient.setMode(n); },
       setReducedMotion(r) {
         st.reduced = r;
         ambient.setReduced(r);
         stage.classList.toggle('reduced', r);
       },
+      /** Jump (or glide) the sky clock to an hour; used by tests and the dev tools. */
+      setHour(h, instant = true) { st.clock.setCycle(0); st.clock.setTarget(h, { instant }); st.dirty = true; },
       _ambient: ambient,
     };
     engineRef.current = api;
 
+    // the living scene: try WebGL, fall back to the still photographs
+    let scene = null;
+    try { scene = new SceneGL(glRef.current); } catch { scene = null; }
+    let alive = true;
+    if (scene) {
+      scene.load(gardenImage('day'), `${import.meta.env.BASE_URL}images/garden-mask.png`)
+        .then(() => {
+          if (!alive) return;
+          st.scene = scene;
+          layout();
+          setLive(true);
+        })
+        .catch(() => { if (alive) setLive(false); });
+      glRef.current.addEventListener('webglcontextlost', (e) => { e.preventDefault(); st.scene = null; setLive(false); });
+    } else {
+      setLive(false);
+    }
+
     layout();
     apply();
     ambient.start();
+
+    // one frame of the living scene
+    let raf = 0, last = performance.now(), lastPeriod = null;
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (document.hidden) return;
+      const clock = st.clock;
+      const moving = clock.moving;
+      const h = clock.update(dt);
+      const t = now / 1000;
+      const wind = windAt(t);
+      const sky = skyState(h);
+      if (st.scene && (!st.reduced || moving || st.dirty)) {
+        st.scene.render(t, wind, st.reduced ? 0 : 1, sky, RIDGE);
+        st.dirty = false;
+      }
+      if (st.scene) ambient.setLight(sky.day, st.reduced ? 0.6 : wind);
+      stage.dataset.hour = h.toFixed(2);
+      const p = periodForHour(h);
+      if (p !== lastPeriod) {
+        lastPeriod = p;
+        stage.dataset.period = p;
+        cbs.current.onPeriod?.(p);
+      }
+    };
+    raf = requestAnimationFrame(frame);
 
     // dragging pans the picture where it is wider than the screen (phones)
     const down = (e) => {
@@ -197,6 +263,8 @@ export default function PhotoGarden({ engineRef, period, reduced, onFocus, onUnf
     }, 3200);
 
     return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
       clearInterval(twinkle);
       ambient.destroy();
       stage.removeEventListener('pointerdown', down);
@@ -211,10 +279,23 @@ export default function PhotoGarden({ engineRef, period, reduced, onFocus, onUnf
   }, [engineRef]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (live !== false) return;
     engineRef.current?.setNight(night);
     // switching between the two photographs: the focused spot belongs to the other picture
     if (s.current.focus) engineRef.current?.unfocus();
-  }, [night, engineRef]);
+  }, [night, live, engineRef]);
+
+  // the sky moves towards the chosen hour: forward through sunsets and sunrises
+  const firstHour = useRef(true);
+  useEffect(() => {
+    const st = s.current;
+    st.clock.setCycle(cycle ? 24 / 150 : 0); // a whole day in two and a half minutes
+    if (cycle) return;
+    const instant = firstHour.current || reduced;
+    firstHour.current = false;
+    st.clock.setTarget(hour, { instant });
+    st.dirty = true;
+  }, [hour, cycle, reduced]);
 
   useEffect(() => {
     engineRef.current?.setReducedMotion(reduced);
@@ -231,12 +312,13 @@ export default function PhotoGarden({ engineRef, period, reduced, onFocus, onUnf
   const hideTip = () => tipRef.current?.classList.remove('show');
 
   return (
-    <div className="photo-stage" ref={stageRef}>
+    <div className={`photo-stage ${live ? 'live' : ''}`} ref={stageRef}>
       <div className="photo-world" ref={worldRef} data-period={period}>
         <div className="photo-inner">
           <img className="photo-img day" src={gardenImage('day')} alt="" draggable="false" decoding="async" fetchpriority="high" />
           <img className={`photo-img night ${night ? 'on' : ''}`} src={gardenImage('night')} alt="" draggable="false" decoding="async" loading={night ? 'eager' : 'lazy'} />
           <div className="photo-grade" aria-hidden="true" />
+          <canvas ref={glRef} className="photo-gl" aria-hidden="true" />
           <div className={`photo-glow sun ${night ? '' : 'on'}`} aria-hidden="true" />
           <div className={`photo-glow moon ${night ? 'on' : ''}`} aria-hidden="true" />
         </div>
