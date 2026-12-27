@@ -8,12 +8,24 @@ import { utcDayKey, msUntilNextUtcDay } from '../src/utils/date.js';
 const keys = FLOWERS.map((f) => f.key);
 
 describe('message libraries', () => {
-  it('has at least 50 unique daily messages for every flower', () => {
+  it('has 365 unique daily messages for every flower', () => {
     for (const k of keys) {
       const list = DAILY_MESSAGES[k];
-      expect(list.length, k).toBeGreaterThanOrEqual(50);
+      expect(list.length, k).toBe(365);
       expect(new Set(list).size, `${k} has duplicates`).toBe(list.length);
     }
+  });
+  it('never repeats a flower\'s message within a year of days', () => {
+    const start = Date.UTC(2027, 0, 1);
+    for (const k of keys) {
+      const seen = new Set();
+      for (let d = 0; d < 365; d++) seen.add(dailyMessage(DAILY_MESSAGES, k, new Date(start + d * 86400000)));
+      expect(seen.size, k).toBe(365);
+    }
+  });
+  it('no message appears under two flowers', () => {
+    const all = keys.flatMap((k) => DAILY_MESSAGES[k]);
+    expect(new Set(all).size).toBe(all.length);
   });
   it('has a separate surprise library for every flower', () => {
     for (const k of keys) {
