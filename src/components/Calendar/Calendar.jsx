@@ -122,7 +122,7 @@ export default function Calendar({ weather, cal, onClose }) {
         <h2 className="cal-title" aria-live="polite">{title}</h2>
         <button type="button" className="cal-nav" onClick={() => step(1)} aria-label="Next month">›</button>
       </div>
-      <table className="cal-grid">
+      <table className={`cal-grid ${alt ? 'has-alt' : ''}`}>
         <thead>
           <tr>{names.map((n, i) => <th key={i} scope="col"><abbr title={longNames[i]}>{n}</abbr></th>)}</tr>
         </thead>

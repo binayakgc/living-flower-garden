@@ -123,3 +123,23 @@
   .wm-now { margin-right: 0; }
   .wm-side .wm-section:first-child h3 { margin-right: 44px; }
 }
+
+/* With a second calendar, its number and the weather get their own rows inside each day,
+   so they never sit on top of the date (e.g. Nepali dates on forecast days). */
+.cal-grid.has-alt .cal-day { height: 52px; justify-content: flex-start; padding-top: 4px; }
+.cal-grid.has-alt .cal-alt { position: static; align-self: flex-end; margin-right: 5px; line-height: 1; }
+.cal-grid.has-alt .cal-num { margin-top: 1px; }
+.cal-grid.has-alt .cal-day.has-wx { height: 66px; }
+.cal-grid.has-alt .cal-day.has-wx .cal-wx { margin-top: 3px; }
+.cal-day.has-wx .cal-dot { bottom: 2px; }
+
+/* Phones: cells are narrow, so the weather icon sits above the temperature */
+@media (max-width: 600px) {
+  .cal-grid { border-spacing: 2px 3px; }
+  .cal-grid.has-alt .cal-day { height: 50px; padding-top: 3px; }
+  .cal-grid.has-alt .cal-alt { margin-right: 4px; }
+  .cal-day.has-wx { height: 62px; }
+  .cal-grid.has-alt .cal-day.has-wx { height: 74px; }
+  .cal-day.has-wx .cal-wx { flex-direction: column; gap: 1px; margin-top: 2px; }
+  .cal-day.has-wx .cal-wx small { font-size: 0.8rem; }
+}

@@ -103,6 +103,18 @@ export default function WeatherMenu({ weather: w, onClose }) {
       </section>
 
       <section className="wm-section">
+        <h3 id="wm-unit">Temperature</h3>
+        <div className="wm-choices" role="radiogroup" aria-labelledby="wm-unit">
+          <button type="button" role="radio" aria-checked={!w.fahrenheit} className={!w.fahrenheit ? 'on' : ''} onClick={() => w.setFahrenheit(false)}>
+            °C Celsius
+          </button>
+          <button type="button" role="radio" aria-checked={w.fahrenheit} className={w.fahrenheit ? 'on' : ''} onClick={() => w.setFahrenheit(true)}>
+            °F Fahrenheit
+          </button>
+        </div>
+      </section>
+
+      <section className="wm-section">
         {w.usingMyArea ? (
           <button type="button" className="wm-area" onClick={w.stopUsingMyArea}>Stop using my area</button>
         ) : (

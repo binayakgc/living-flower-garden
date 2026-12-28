@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadPref, savePref } from '../utils/storage.js';
 import { placeFromTimeZone, askForMyArea, savedArea, forgetMyArea } from '../weather/location.js';
 import { fetchForecast, nowIn } from '../weather/forecast.js';
-import { describe, sceneOf, WEATHER_PREVIEWS, usesFahrenheit } from '../weather/conditions.js';
+import { describe, sceneOf, WEATHER_PREVIEWS } from '../weather/conditions.js';
 import { buildReminders } from '../weather/reminders.js';
 import { seasonFor, SEASON_INFO } from '../weather/season.js';
 
@@ -23,7 +23,9 @@ export function useWeather() {
   const [status, setStatus] = useState('loading'); // loading | ready | unavailable
   const [areaError, setAreaError] = useState('');
   const [tick, setTick] = useState(0);
-  const fahrenheit = useMemo(() => usesFahrenheit(), []);
+  // Celsius unless the visitor picks Fahrenheit in the weather menu (remembered on this device)
+  const [fahrenheit, setFahrenheitState] = useState(() => loadPref('tempUnit', 'C') === 'F');
+  const setFahrenheit = useCallback((on) => { setFahrenheitState(on); savePref('tempUnit', on ? 'F' : 'C'); }, []);
 
   // where: the visitor's own area if they chose it, otherwise their time zone's city
   useEffect(() => {
@@ -88,7 +90,7 @@ export function useWeather() {
     const season = seasonFor(new Date(), lat);
     const reminders = forecast && now ? buildReminders(forecast.hours, { ...now, current: cur }, 2, fahrenheit) : [];
     return {
-      mode, setMode, status, live, place, fahrenheit, areaError,
+      mode, setMode, status, live, place, fahrenheit, setFahrenheit, areaError,
       usingMyArea: !!place && place.approx === false,
       useMyArea, stopUsingMyArea,
       code, wind, temp: cur?.temp ?? null, uv: cur?.uv ?? null, desc, scene,
@@ -98,5 +100,5 @@ export function useWeather() {
       days: forecast?.days || [],
       reminders,
     };
-  }, [forecast, mode, status, place, fahrenheit, areaError, useMyArea, stopUsingMyArea]);
+  }, [forecast, mode, status, place, fahrenheit, setFahrenheit, areaError, useMyArea, stopUsingMyArea]);
 }
